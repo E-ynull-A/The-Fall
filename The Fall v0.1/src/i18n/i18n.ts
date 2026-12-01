@@ -31,6 +31,12 @@ function detect(): Lang {
 }
 
 let current: Lang = typeof window === 'undefined' ? 'en' : detect();
+// The page language drives case mapping (e.g. Azerbaijani i → İ in uppercase headings).
+try {
+  if (typeof document !== 'undefined') document.documentElement.lang = current;
+} catch {
+  /* no document (tests) */
+}
 
 export function getLang(): Lang {
   return current;

@@ -8,7 +8,7 @@ import { BudgetTable } from './BudgetTable';
 const TAX_LABEL = { low: 'Low', normal: 'Normal', high: 'High' } as const;
 
 /** Kingdom management: projected budget for the coming year, using the real economy rules. */
-export function TreasuryModal({ state, onClose, bare = false }: { state: GameState; onClose: () => void; bare?: boolean }) {
+export function TreasuryModal({ state, onClose, bare = false, noLedger = false }: { state: GameState; onClose: () => void; bare?: boolean; noLedger?: boolean }) {
   const player = getPlayerKingdom(state);
   const economy = computeEconomy(state, player.id);
   const { gold, food } = player.resources;
@@ -23,7 +23,7 @@ export function TreasuryModal({ state, onClose, bare = false }: { state: GameSta
 
   const body = (
     <>
-      <BudgetTable economy={economy} />
+      {!noLedger && <BudgetTable economy={economy} />}
       {warnings.length > 0 && (
         <ul className="warnings">
           {warnings.map((w) => (

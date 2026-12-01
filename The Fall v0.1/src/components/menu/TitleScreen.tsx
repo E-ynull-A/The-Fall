@@ -17,6 +17,39 @@ interface Props {
 
 type View = 'main' | 'scenarios' | 'load' | 'help';
 
+const Icon = {
+  plus: (
+    <svg viewBox="0 0 24 24" aria-hidden className="title__icon">
+      <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  ),
+  book: (
+    <svg viewBox="0 0 24 24" aria-hidden className="title__icon">
+      <path d="M2 5.5c3-1.2 6.5-1.2 9.2.6v13.4c-2.7-1.6-6.2-1.6-9.2-.6zM22 5.5c-3-1.2-6.5-1.2-9.2.6v13.4c2.7-1.6 6.2-1.6 9.2-.6z" fill="currentColor" />
+    </svg>
+  ),
+  load: (
+    <svg viewBox="0 0 24 24" aria-hidden className="title__icon">
+      <path d="M12 3v11M7 9.5l5 5 5-5M4 19.5h16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  gear: (
+    <svg viewBox="0 0 24 24" aria-hidden className="title__icon">
+      <path
+        d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"
+        fill="currentColor"
+        fillRule="evenodd"
+      />
+    </svg>
+  ),
+  play: (
+    <svg viewBox="0 0 24 24" aria-hidden className="title__icon">
+      <path d="M6 3.5l15 8.5-15 8.5z" fill="currentColor" />
+    </svg>
+  ),
+};
+
+
 export function TitleScreen({ onNewCampaign, onScenario, onLoad, onLanguage }: Props) {
   const [view, setView] = useState<View>('main');
   const [error, setError] = useState<string | null>(null);
@@ -32,23 +65,51 @@ export function TitleScreen({ onNewCampaign, onScenario, onLoad, onLanguage }: P
   return (
     <div className="title">
       <div className="title__card">
+        <img className="title__crest" src="/ui/title-crest.png" alt="" aria-hidden />
         <div className="title__lang">
           <LanguageSwitch onChange={onLanguage} />
         </div>
         <p className="title__kicker">{tr('A game of governing a fragile kingdom')}</p>
         <h1 className="title__name">{tr('The Fall')}</h1>
+        <div className="title__rule" aria-hidden>
+          <span />
+          <svg viewBox="0 0 32 22">
+            <path d="M2 18L4 5l6.5 6L16 2l5.5 9L28 5l2 13z" fill="currentColor" />
+            <rect x="2" y="18.5" width="28" height="3" rx="0.8" fill="currentColor" />
+          </svg>
+          <span />
+        </div>
         <p className="title__quote">{tr('“You cannot save everything. You can only decide what is worth saving.”')}</p>
 
         {view === 'main' && (
           <nav className="title__menu" aria-label={tr('Main menu')}>
             {auto && (
-              <button className="btn btn--primary title__btn" onClick={() => load('auto')}>{tr(`Continue · ${auto.mode === 'scenario' ? 'Scenario' : 'Campaign'}, ${auto.year}`)}
+              <button className="title__btn title__btn--main title__btn--continue" onClick={() => load('auto')}>
+                {Icon.play}
+                <i className="title__sep" aria-hidden />
+                <span>{tr(`Continue · ${auto.mode === 'scenario' ? 'Scenario' : 'Campaign'}, ${auto.year}`)}</span>
               </button>
             )}
-            <button className={`btn ${auto ? 'btn--secondary' : 'btn--primary'} title__btn`} onClick={onNewCampaign}>{tr('New Campaign')}</button>
-            <button className="btn btn--secondary title__btn" onClick={() => setView('scenarios')}>{tr('Scenarios')}</button>
-            <button className="btn btn--secondary title__btn" onClick={() => setView('load')}>{tr('Load Game')}</button>
-            <button className="btn btn--ghost title__btn" onClick={() => setView('help')}>{tr('How to Play')}</button>
+            <button className="title__btn title__btn--new" onClick={onNewCampaign}>
+              {Icon.plus}
+              <i className="title__sep" aria-hidden />
+              <span>{tr('New Campaign')}</span>
+            </button>
+            <button className="title__btn title__btn--scenarios" onClick={() => setView('scenarios')}>
+              {Icon.book}
+              <i className="title__sep" aria-hidden />
+              <span>{tr('Scenarios')}</span>
+            </button>
+            <button className="title__btn title__btn--load" onClick={() => setView('load')}>
+              {Icon.load}
+              <i className="title__sep" aria-hidden />
+              <span>{tr('Load Game')}</span>
+            </button>
+            <button className="title__btn title__btn--help" onClick={() => setView('help')}>
+              {Icon.gear}
+              <i className="title__sep" aria-hidden />
+              <span>{tr('How to Play')}</span>
+            </button>
           </nav>
         )}
 

@@ -24,7 +24,7 @@
 }
 
 .game__main {
-  grid-template-columns: var(--rail-w) var(--panel-w) minmax(0, 1fr) var(--status-w);
+  grid-template-columns: var(--rail-w) var(--panel-w) minmax(0, 1fr);
   column-gap: 0;
   padding: 10px 10px 0 0;
   transition: grid-template-columns 240ms ease;
@@ -832,4 +832,32 @@
 
 .navrail__list {
   gap: 6px;
+}
+
+/* ── Snappier side panel ──────────────────────────────────
+ * Animating the grid columns resized the painted map (and its filters) every frame,
+ * which made the panel feel slow. The columns now switch at once and only the
+ * panel's content slides in, which costs nothing.
+ */
+.game__main {
+  transition: none;
+}
+.navpanel {
+  transition: none;
+}
+.game[data-nav='expanded'] .navpanel__head,
+.game[data-nav='expanded'] .navpanel__body {
+  animation: navpanel-in 140ms ease-out;
+}
+@keyframes navpanel-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game[data-nav='expanded'] .navpanel__head,
+  .game[data-nav='expanded'] .navpanel__body {
+    animation: none;
+  }
 }

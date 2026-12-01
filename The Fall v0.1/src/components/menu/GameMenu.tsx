@@ -41,25 +41,39 @@ export function GameMenu({ state, onClose, onLoad, onExit, onLanguage }: Props) 
 
   return (
     <Modal
+      className="archive"
       title={tr('The Royal Archive')}
       subtitle={`Anno Domini ${state.year} · the game also saves itself at every End Year`}
       onClose={onClose}
+      adornment={
+        <>
+          <img className="archive__crest" src="/ui/archive-crest.png" alt="" aria-hidden />
+          <img className="archive__banner" src="/ui/archive-banner.png" alt="" aria-hidden />
+        </>
+      }
       footer={
         <>
-          <button className="btn btn--ghost-dark" onClick={onExit}>{tr('Return to title')}</button>
-          <button className="btn btn--primary" onClick={onClose}>{tr('Resume')}</button>
+          <img className="archive__books" src="/ui/archive-books.png" alt="" aria-hidden />
+          <button className="btn archive__back" onClick={onExit}>
+            <svg viewBox="0 0 24 24" aria-hidden className="btn__icon">
+              <path d="M10 5L4 11l6 6M4.5 11H14a6 6 0 0 1 6 6v2" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            {tr('Return to title')}
+          </button>
+          <button className="btn archive__resume" onClick={onClose}>
+            <svg viewBox="0 0 24 24" aria-hidden className="btn__icon">
+              <path d="M7 4l13 8-13 8z" fill="currentColor" />
+            </svg>
+            {tr('Resume')}
+          </button>
         </>
       }
     >
-      <div className="slots--light">
-        <SaveSlots saves={saves} onSave={save} onLoad={load} onDelete={remove} />
-      </div>
+      <SaveSlots saves={saves} onSave={save} onLoad={load} onDelete={remove} />
       {message && <p className="notice">{tr(message)}</p>}
-      <div className="menu-row">
-        <LanguageSwitch onChange={onLanguage} light />
-      </div>
-      <div className="menu-row">
-        <label className="toggle">
+      <div className="archive__options">
+        <LanguageSwitch onChange={onLanguage} />
+        <label className="archive__check">
           <input
             type="checkbox"
             checked={!muted}
@@ -67,8 +81,13 @@ export function GameMenu({ state, onClose, onLoad, onExit, onLanguage }: Props) 
               setMuted(!e.target.checked);
               setMutedState(!e.target.checked);
             }}
-          />{tr('Sound effects')}</label>
-        <button className="btn btn--ghost-dark btn--small" onClick={() => setHelp(!help)}>
+          />
+          <span>{tr('Sound effects')}</span>
+        </label>
+        <button className="btn archive__help" onClick={() => setHelp(!help)}>
+          <svg viewBox="0 0 24 24" aria-hidden className="btn__icon">
+            <path d="M7 4l13 8-13 8z" fill="currentColor" />
+          </svg>
           {tr(help ? 'Hide guide' : 'How to play')}
         </button>
       </div>

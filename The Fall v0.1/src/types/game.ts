@@ -46,6 +46,8 @@ export interface GameState {
   chronicle: ChronicleEntry[];
   /** Report of the most recent End Year, for the player. Null in the opening year. */
   lastYearReport: YearReport | null;
+  /** Player resources at the start of each year (for the trends chart). Missing in older saves. */
+  history?: { year: number; gold: number; food: number; legitimacy: number; stability: number; military: number }[];
   /** Why the campaign was lost, when status is 'defeat'. */
   defeatReason: string | null;
   /** Objective just fulfilled, waiting to be celebrated by the UI. */

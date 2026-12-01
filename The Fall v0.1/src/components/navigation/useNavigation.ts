@@ -18,14 +18,15 @@ export type NavAction =
   | { type: 'OPEN_SECTION'; id: NavSectionId; toggle?: boolean };
 
 const KEY = 'thefall.nav';
-const DEFAULT: NavState = { mode: 'expanded', activeSection: 'kingdom' };
+const DEFAULT: NavState = { mode: 'compact', activeSection: 'kingdom' };
 
 function load(): NavState {
   try {
     const raw = sessionStorage.getItem(KEY);
     if (!raw) return DEFAULT;
     const parsed = JSON.parse(raw) as Partial<NavState>;
-    const mode = parsed.mode === 'compact' || parsed.mode === 'mapFocus' || parsed.mode === 'expanded' ? parsed.mode : DEFAULT.mode;
+    // The section panel covers the map, so a fresh page always starts with it closed.
+    const mode = parsed.mode === 'mapFocus' ? 'mapFocus' : 'compact';
     return { mode, activeSection: (parsed.activeSection as NavSectionId) ?? DEFAULT.activeSection };
   } catch {
     return DEFAULT;

@@ -1,0 +1,385 @@
+/* ══ Army section (purchased reference; live data on top of the painted top block) ══ */
+.navpanel--military .navpanel__head,
+.navpanel--military .navpanel__ribbon,
+.navpanel--military .navpanel__scene,
+.navpanel--military .navpanel__decor {
+  display: none;
+}
+.navpanel--military .navpanel__body {
+  container-type: inline-size;
+  padding-top: 0;
+  padding-bottom: 10px;
+}
+.armv {
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: clamp(11px, 0.95cqw, 18px);
+  color: #efe2c4;
+}
+.armv__top {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1615 / 472;
+  container-type: inline-size;
+  background: url(/ui/army-top.png) center / 100% 100% no-repeat;
+}
+.armv__top > * {
+  position: absolute;
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+.armv__title {
+  left: 13.9%;
+  top: 7.8%;
+  transform: translateY(-50%);
+  font-family: var(--font-display);
+  font-size: 2.6cqw;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f0cf7e;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+}
+.armv__sub {
+  left: 14.4%;
+  top: 16.1%;
+  transform: translateY(-50%);
+  font-size: 1.25cqw;
+  font-style: italic;
+  color: #ecdcbc;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.armv__close {
+  right: 0.8%;
+  top: 4.6%;
+  width: 3.1cqw;
+  height: 3.1cqw;
+  display: grid;
+  place-items: center;
+  font-size: 2cqw;
+  color: #f6ecd2;
+  background: rgba(14, 9, 5, 0.75);
+  border: 1.5px solid rgba(230, 200, 130, 0.7);
+  border-radius: 0.5cqw;
+  cursor: pointer;
+}
+.armv__close:hover {
+  border-color: #f0d48a;
+}
+.armv__slabel {
+  top: 31.8%;
+  transform: translateY(-50%);
+  font-size: 1.2cqw;
+  color: #ecdcbc;
+}
+.armv__sval {
+  top: 38.9%;
+  transform: translateY(-50%);
+  font-size: 1.85cqw;
+  font-weight: 600;
+  color: #f6ecd2;
+}
+.armv__s1 { left: 12.75%; }
+.armv__s2 { left: 35.6%; }
+.armv__s3 { left: 57.8%; }
+.armv__s4 { left: 85.3%; }
+.armv__power--good { color: #6fd04a; }
+.armv__power--mid { color: #f0c255; }
+.armv__power--bad { color: #e8473b; }
+.armv__act {
+  left: 58%;
+  right: 3%;
+  height: 9.4%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9.5cqw;
+  grid-template-rows: 1fr 1fr;
+  column-gap: 1cqw;
+  white-space: normal;
+}
+.armv__act--1 { top: 52.1%; }
+.armv__act--2 { top: 68.2%; }
+.armv__act--3 { top: 84.3%; }
+.armv__act-title {
+  align-self: end;
+  font-size: 1.45cqw;
+  font-weight: 600;
+  color: #f6ecd2;
+  white-space: nowrap;
+}
+.armv__act-desc {
+  align-self: start;
+  padding-top: 0.25cqw;
+  font-size: 1.05cqw;
+  color: #e0cfa8;
+  white-space: nowrap;
+}
+.armv__act-btn {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  height: 100%;
+  font-family: var(--font-display);
+  font-size: 1.15cqw;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f3e2b8;
+  background: transparent;
+  border: 0;
+  border-radius: 0.5cqw;
+  cursor: pointer;
+}
+.armv__act-btn:hover:not(:disabled) {
+  background: rgba(240, 200, 120, 0.1);
+  box-shadow: 0 0 0.8cqw rgba(240, 200, 120, 0.35);
+}
+.armv__act-btn:disabled {
+  color: #8b7b5c;
+  cursor: default;
+}
+
+.armv__h {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin: 0.7em 0 0.45em;
+  font-family: var(--font-display);
+  font-size: 1.3em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #e9c06a;
+  text-transform: uppercase;
+}
+.armv__h i {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(90deg, #c9a24a, rgba(201, 162, 74, 0.25));
+}
+.armv__h i:first-child { width: 1.4em; flex: none; }
+.armv__h i:last-child { flex: 1; }
+.armv__h i::before {
+  content: '';
+  position: absolute;
+  top: -0.3em;
+  width: 0.55em;
+  height: 0.55em;
+  border: 1.5px solid #e1b55c;
+  transform: rotate(45deg);
+}
+.armv__h i:first-child::before { left: -0.2em; }
+.armv__h i:last-child::before { right: -0.2em; }
+.armv__status,
+.armv__table {
+  background: linear-gradient(180deg, #1e140c, #170f08);
+  border: 1px solid rgba(201, 162, 74, 0.35);
+  border-radius: 0.5em;
+  box-shadow: inset 0 0 1em rgba(0, 0, 0, 0.4);
+}
+.armv__status {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 0.7em 0;
+}
+.armv__stat {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 1em;
+  row-gap: 0.3em;
+  padding: 0 1.6em;
+  border-left: 1px solid rgba(201, 162, 74, 0.25);
+}
+.armv__stat:first-child { border-left: 0; }
+.armv__stat img {
+  grid-row: 1 / 3;
+  width: 3em;
+  height: 3em;
+  object-fit: contain;
+}
+.armv__stat-label {
+  grid-column: 2 / 4;
+  font-size: 1.15em;
+  color: #ecdcbc;
+}
+.armv__bar {
+  position: relative;
+  height: 0.8em;
+  border-radius: 0.4em;
+  background: #2c1c10;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.armv__bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 0.4em;
+  background: linear-gradient(180deg, #f6cc6a, #d9952e);
+}
+.armv__stat-v {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: #f3e6c6;
+}
+.armv__table {
+  padding: 0.5em 1.4em 0.8em;
+}
+.armv__row {
+  display: grid;
+  grid-template-columns: 3em minmax(9em, 1.3fr) 1fr 0.9fr 0.9fr 1fr 14em;
+  align-items: center;
+  column-gap: 1em;
+  padding: 0.45em 0.8em;
+  text-align: center;
+}
+.armv__row:not(.armv__row--head) {
+  margin-top: 0.3em;
+  background: rgba(30, 20, 12, 0.6);
+  border: 1px solid rgba(201, 162, 74, 0.14);
+  border-radius: 0.4em;
+}
+.armv__row--head {
+  font-size: 1.02em;
+  color: #e6c682;
+}
+.armv__row--head span:nth-child(2) { text-align: left; }
+.armv__crest {
+  width: 2.6em;
+  height: 2.6em;
+  object-fit: contain;
+}
+.armv__name {
+  text-align: left;
+  font-size: 1.25em;
+  font-weight: 600;
+  color: #f6ecd2;
+}
+.armv__realm {
+  font-size: 1.15em;
+  color: #ecdcbc;
+}
+.armv__garrison {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  font-size: 1.25em;
+  font-weight: 600;
+}
+.armv__garrison img {
+  width: 1.3em;
+  height: 1.3em;
+  object-fit: contain;
+}
+.armv__walls {
+  display: inline-flex;
+  justify-content: center;
+  gap: 0.15em;
+}
+.armv__walls i {
+  width: 1em;
+  height: 1em;
+  border-radius: 0.2em;
+  background: #3a2716;
+}
+.armv__walls i.on { background: linear-gradient(180deg, #f6cc6a, #d9952e); }
+.armv__chance { font-size: 1.4em; font-weight: 600; }
+.armv__chance--good { color: #6fd04a; }
+.armv__chance--mid { color: #f0c255; }
+.armv__chance--bad { color: #e8473b; }
+.armv__go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+  height: 2.6em;
+  padding: 0 1.1em;
+  font-family: var(--font-display);
+  font-size: 0.95em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f3e2b8;
+  background: linear-gradient(180deg, #2a1a0d, #1a1008);
+  border: 1.5px solid #c69a46;
+  border-radius: 0.45em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.armv__go img {
+  width: 1.6em;
+  height: 1.6em;
+  object-fit: contain;
+}
+.armv__go:hover:not(:disabled) {
+  border-color: #f0d48a;
+  box-shadow: 0 0 0.6em rgba(240, 200, 120, 0.3);
+}
+.armv__go:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.armv__btns {
+  display: inline-flex;
+  gap: 0.5em;
+  justify-content: flex-end;
+}
+.armv__empty {
+  margin: 0.8em 0;
+  color: #cbbb95;
+  font-style: italic;
+}
+.armv__alert {
+  margin: 0.5em 0;
+  padding: 0.45em 1em;
+  color: #f3e6c6;
+  background: linear-gradient(180deg, #4a1210, #3a0d0b);
+  border: 1px solid rgba(200, 70, 55, 0.6);
+  border-radius: 0.4em;
+}
+.armv__tactics {
+  display: inline-grid;
+  grid-template-columns: repeat(3, auto);
+  margin: 0.5em 0;
+  border: 1px solid rgba(201, 162, 74, 0.4);
+  border-radius: 0.4em;
+  overflow: hidden;
+}
+.armv__tactics button {
+  padding: 0.35em 1em;
+  font: inherit;
+  color: #e9d8b2;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.armv__tactics button.on {
+  color: #fbeed2;
+  background: linear-gradient(180deg, #a32a22, #72160f);
+}
+
+/* match the reference proportions: larger lower text, sections aligned with the painted boxes */
+.armv { font-size: clamp(12px, 1.08cqw, 20px); }
+.armv__h,
+.armv__status,
+.armv__table { margin-left: 1.5%; margin-right: 1.5%; }
+.armv__h { margin-top: 0.8em; }
+
+/* Army top block: inset from the panel edge inside the same gold frame as the Economy header */
+.navpanel--military .armv__top {
+  margin-top: 0.9cqw;
+  border: 1.5px solid #c0913f;
+  border-radius: 10px;
+  background-clip: padding-box;
+  box-shadow:
+    inset 0 0 0 4px rgba(18, 10, 5, 0.75),
+    inset 0 0 0 5px rgba(201, 162, 74, 0.45),
+    0 8px 22px rgba(0, 0, 0, 0.55);
+}
+.navpanel--military .armv__top::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  background:
+    url(/ui/eco-corner-tl.svg) left top / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-tr.svg) right top / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-bl.svg) left bottom / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-br.svg) right bottom / 1.7cqw 1.7cqw no-repeat;
+}

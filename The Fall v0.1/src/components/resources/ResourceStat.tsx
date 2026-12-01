@@ -1,7 +1,6 @@
-import { tr } from '../../i18n/i18n';
+import { getLang, tr } from '../../i18n/i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { ResourceKey } from '../../types/kingdom';
-import { ResourceIcon } from '../common/Icons';
 
 export const RESOURCE_LABELS: Record<ResourceKey, string> = {
   gold: 'Gold',
@@ -20,7 +19,18 @@ const CRITICAL: Record<ResourceKey, number> = {
   legitimacy: 25,
 };
 
-export function ResourceStat({ resource, value, change }: { resource: ResourceKey; value: number; change?: number }) {
+export function ResourceStat({
+  resource,
+  value,
+  change,
+  forecast,
+}: {
+  resource: ResourceKey;
+  value: number;
+  change?: number;
+  /** Expected yearly change (from the economy forecast), shown as a small note. */
+  forecast?: number;
+}) {
   const isPercent = resource === 'stability' || resource === 'legitimacy';
   const critical = value < CRITICAL[resource];
 
@@ -56,7 +66,7 @@ export function ResourceStat({ resource, value, change }: { resource: ResourceKe
         </span>
       ))}
       <span className={`resource__icon resource__icon--${resource}`}>
-        <ResourceIcon resource={resource} />
+        <img src={`/icons/${getLang()}/${resource}.png`} alt="" draggable={false} />
       </span>
       <span className="resource__text">
         <span className="resource__label">{tr(RESOURCE_LABELS[resource])}</span>
@@ -65,6 +75,16 @@ export function ResourceStat({ resource, value, change }: { resource: ResourceKe
             {value}
           </span>
           {isPercent && <span className="resource__max">/100</span>}
+          {forecast !== undefined && (
+            <span
+              className={`resource__forecast ${forecast > 0 ? 'resource__forecast--up' : forecast < 0 ? 'resource__forecast--down' : ''}`}
+              title={tr('Expected change per year')}
+            >
+              {forecast > 0 ? '+' : forecast < 0 ? '−' : '±'}
+              {Math.abs(forecast)}
+              <span className="resource__forecast-unit">{tr('/yr')}</span>
+            </span>
+          )}
           {change !== undefined && change !== 0 && (
             <span
               className={`resource__change ${change > 0 ? 'resource__change--up' : 'resource__change--down'}`}

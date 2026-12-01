@@ -9,6 +9,7 @@ export function LanguageSwitch({ onChange, light = false }: { onChange: (lang: L
         <button
           key={l.id}
           role="radio"
+          lang={l.id}
           aria-checked={current === l.id}
           className={`segmented__option ${current === l.id ? 'segmented__option--active' : ''}`}
           onClick={() => onChange(l.id)}

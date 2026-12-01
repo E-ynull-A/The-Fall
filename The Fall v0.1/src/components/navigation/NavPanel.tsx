@@ -10,11 +10,17 @@ import type { NavAction } from './useNavigation';
 import type { StartTargeting } from './targeting';
 import { ProvinceOps } from './ProvinceOps';
 import { PoliticsSection } from './PoliticsSection';
-import { KingdomSection } from '../sidebar/KingdomSection';
-import { ProvinceSection } from '../sidebar/ProvinceSection';
+import { KingdomOverview } from './KingdomOverview';
+import { NavIcon } from './NavIcons';
+import { getPlayerKingdom } from '../../engine/selectors';
+import { ProvincesView } from './ProvincesView';
+import { EconomyHeader } from './EconomyHeader';
+import { EconomyBalance } from './EconomyBalance';
+import { EconomyProvinces } from './EconomyProvinces';
+import { EconomyTaxes } from './EconomyTaxes';
+import { ArmyView } from './ArmyView';
 import { ObjectivesSection } from '../sidebar/ObjectivesSection';
 import { EventsSection } from '../sidebar/EventsSection';
-import { TreasuryModal } from '../economy/TreasuryModal';
 import { MilitaryModal } from '../combat/MilitaryModal';
 import { DiplomacyModal } from '../diplomacy/DiplomacyModal';
 import { TaxControl } from '../provinces/ProvinceActions';
@@ -42,28 +48,32 @@ export function NavPanel(props: Props) {
   let content: JSX.Element;
   switch (section) {
     case 'kingdom':
-      content = <KingdomSection state={state} economy={economy} onOpenTreasury={() => dispatchNav({ type: 'OPEN_SECTION', id: 'economy' })} />;
+      content = (
+        <KingdomOverview
+          state={state}
+          economy={economy}
+          onOpen={(id) => dispatchNav({ type: 'OPEN_SECTION', id })}
+          onShowMap={() => dispatchNav({ type: 'SET_MODE', mode: 'compact' })}
+          onOpenLedger={() => dispatchNav({ type: 'OPEN_SECTION', id: 'economy' })}
+        />
+      );
       break;
     case 'provinces':
       content = (
-        <>
-          <h3 className="acc__sub">{tr('Development')}</h3>
-          <ProvinceOps
-            state={state}
-            dispatch={dispatch}
-            startTargeting={startTargeting}
-            onAttack={onAttack}
-            kinds={['develop_infrastructure', 'improve_food']}
-          />
-          <h3 className="acc__sub">{selected ? tr('Selected province') : tr('Your provinces')}</h3>
-          <ProvinceSection state={state} selected={selected} dispatch={dispatch} onSelect={onSelect} onAttack={onAttack} />
-        </>
+        <ProvincesView
+          state={state}
+          dispatch={dispatch}
+          selected={selected}
+          onSelect={onSelect}
+          onAttack={onAttack}
+          startTargeting={startTargeting}
+          onClosePanel={() => dispatchNav({ type: 'SET_MODE', mode: 'compact' })}
+        />
       );
       break;
     case 'economy':
       content = (
         <>
-          <TreasuryModal state={state} onClose={noop} bare />
           <h3 className="acc__sub">{tr('Tax policy')}</h3>
           {getProvincesOwnedBy(state, state.playerKingdomId).map((p) => (
             <div key={p.id} className="taxrow">
@@ -112,15 +122,59 @@ export function NavPanel(props: Props) {
       break;
   }
 
+  const subtitle =
+    section === 'kingdom' ? tr(`Overview: ${getPlayerKingdom(state).name}`) : tr(def.hint);
+
   return (
-    <aside id="nav-panel" className="navpanel" aria-label={tr(def.label)} aria-hidden={!open}>
+    <aside id="nav-panel" className={`navpanel navpanel--${section}`} aria-label={tr(def.label)} aria-hidden={!open}>
+      <img className="navpanel__ribbon" src="/ui/archive-banner.png" alt="" aria-hidden />
+      <img className="navpanel__scene" src="/ui/panel-castle.png" alt="" aria-hidden />
       <header className="navpanel__head">
-        <h2 className="navpanel__title">{tr(def.label)}</h2>
-        <button className="icon-btn icon-btn--small" onClick={() => dispatchNav({ type: 'SET_MODE', mode: 'compact' })} aria-label={tr('Collapse panel')}>
-          ‹
+        <span className="navpanel__icon">
+          <NavIcon id={section} />
+        </span>
+        <div className="navpanel__titles">
+          <h2 className="navpanel__title">{tr(def.label)}</h2>
+          <p className="navpanel__subtitle">{subtitle}</p>
+        </div>
+        <button
+          className="navpanel__close"
+          onClick={() => dispatchNav({ type: 'SET_MODE', mode: 'compact' })}
+          aria-label={tr('Close')}
+          title={tr('Close')}
+        >
+          ×
         </button>
       </header>
-      <div className="navpanel__body">{content}</div>
+      <div className="navpanel__body">
+        {section === 'economy' && (
+          <EconomyHeader state={state} economy={economy} onClose={() => dispatchNav({ type: 'SET_MODE', mode: 'compact' })} />
+        )}
+        {section === 'economy' ? (
+          <div className="ecov">
+            <EconomyBalance economy={economy} />
+            <div className="ecov__main">
+              <EconomyProvinces state={state} economy={economy} />
+              <EconomyTaxes state={state} economy={economy} dispatch={dispatch} />
+            </div>
+          </div>
+        ) : section === 'military' ? (
+          <ArmyView
+            state={state}
+            economy={economy}
+            dispatch={dispatch}
+            onAttack={onAttack}
+            onBattle={onBattle}
+            startTargeting={startTargeting}
+            onClose={() => dispatchNav({ type: 'SET_MODE', mode: 'compact' })}
+          />
+        ) : section === 'kingdom' || section === 'provinces' ? (
+          content
+        ) : (
+          <div className="kov-card navpanel__card">{content}</div>
+        )}
+      </div>
+      <img className="navpanel__decor" src="/ui/panel-decor.png" alt="" aria-hidden />
     </aside>
   );
 }

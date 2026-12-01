@@ -1,0 +1,2236 @@
+/* ══ Side menu: labelled rail + full overview panel over the map ═════════════
+ * The rail lists the sections with icon and name. Opening a section lays a large
+ * dark panel over the map (the map stays mounted underneath).
+ */
+.game {
+  --rail-w: 214px;
+  --panel-w: 0px;
+}
+.game[data-nav='expanded'],
+.game[data-nav='compact'] {
+  --rail-w: 214px;
+  --panel-w: 0px;
+}
+.game[data-nav='mapFocus'] {
+  --rail-w: 0px;
+}
+.game__main {
+  position: relative;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+}
+.game__main > .game__map {
+  grid-column: 2;
+}
+
+/* ── rail ── */
+.navrail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 0 0;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 220, 160, 0.04), transparent 30%),
+    linear-gradient(180deg, #1d140d, #140d08);
+  border-right: 1px solid rgba(201, 162, 74, 0.35);
+}
+.navrail__list {
+  margin: 0;
+  padding: 0 0 0 10px;
+  gap: 0;
+  position: relative;
+  z-index: 1;
+}
+.navrail__list li + li .navrail__item::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(201, 162, 74, 0.28), rgba(201, 162, 74, 0.05));
+}
+.navrail .navrail__item {
+  justify-content: flex-start;
+  gap: 18px;
+  width: 100%;
+  height: 52px;
+  margin: 0;
+  padding: 0 14px 0 22px;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #e6d6b0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.navrail .navrail__item svg {
+  width: 26px;
+  height: 26px;
+  color: #d9b968;
+}
+.navrail .navrail__label {
+  display: inline;
+  opacity: 1;
+}
+.navrail .navrail__item:hover,
+.navrail .navrail__item:focus-visible {
+  color: #f6e3ad;
+  background: linear-gradient(90deg, rgba(201, 162, 74, 0.12), transparent);
+  outline: none;
+}
+/* active: red plate with a pointed left tip */
+.navrail .navrail__item--active,
+.navrail .navrail__item--active:hover {
+  color: #f6e3ad;
+  background: linear-gradient(180deg, #8a2724, #5c1714);
+  clip-path: polygon(0 50%, 12px 0, 100% 0, 100% 100%, 12px 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 200, 170, 0.18);
+}
+.navrail .navrail__item--active::before {
+  display: none;
+}
+.navrail .navrail__item--active svg {
+  color: #f6dc8e;
+}
+.navrail__dot {
+  position: absolute;
+  top: 12px;
+  right: 18px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d8382c;
+  box-shadow: 0 0 6px rgba(216, 56, 44, 0.8);
+}
+.navrail__dot--warn {
+  background: #e0a030;
+  box-shadow: 0 0 6px rgba(224, 160, 48, 0.7);
+}
+.navrail .navrail__badge {
+  display: none;
+}
+.navrail__scene {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  opacity: 0.9;
+  pointer-events: none;
+}
+.navrail .navrail__bottom {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding: 10px;
+  border: 0;
+}
+.navrail .navrail__bottom .navrail__item {
+  height: 40px;
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+  background: rgba(20, 13, 8, 0.65);
+  border: 1px solid rgba(201, 162, 74, 0.45);
+  border-radius: 4px;
+}
+.navrail .navrail__bottom .navrail__label {
+  display: none;
+}
+
+/* ── panel over the map ── */
+.navpanel {
+  position: absolute;
+  z-index: 18;
+  left: calc(var(--rail-w) + 10px);
+  right: 10px;
+  top: 10px;
+  bottom: 74px;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  color: #efe2c2;
+  background:
+    radial-gradient(ellipse at 30% 0%, rgba(255, 220, 160, 0.05), transparent 55%),
+    linear-gradient(180deg, #23180f, #170f09);
+  border: 1px solid rgba(201, 162, 74, 0.6);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 4px #140c07, inset 0 0 0 5px rgba(201, 162, 74, 0.25), 0 20px 50px rgba(0, 0, 0, 0.6);
+  visibility: visible;
+}
+.game[data-nav='expanded'] .navpanel {
+  display: flex;
+}
+.navpanel__ribbon {
+  position: absolute;
+  left: 22px;
+  top: -6px;
+  width: 54px;
+  z-index: 2;
+  pointer-events: none;
+}
+.navpanel__scene {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(62%, 1000px);
+  pointer-events: none;
+  opacity: 0.95;
+}
+.navpanel__decor {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(36%, 520px);
+  pointer-events: none;
+  opacity: 0.9;
+}
+.navpanel .navpanel__head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: auto;
+  padding: 18px 24px 12px 96px;
+  background: none;
+  border: 0;
+}
+.navpanel__icon svg {
+  width: 44px;
+  height: 44px;
+  color: #e6c877;
+}
+.navpanel .navpanel__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f0d48a;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.7);
+}
+.navpanel__subtitle {
+  margin: 0;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: #e6d6b0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.navpanel__close {
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #f0e2c0;
+  background: rgba(10, 6, 3, 0.6);
+  border: 1px solid rgba(240, 226, 192, 0.5);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.navpanel__close:hover {
+  color: #f0d48a;
+  border-color: #f0d48a;
+}
+.navpanel .navpanel__body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  width: auto;
+  padding: 6px 24px 24px;
+  overflow: auto;
+}
+.navpanel__card {
+  max-width: 860px;
+  padding: 18px 22px;
+}
+
+/* ── shared gold-framed card ── */
+.kov-card {
+  position: relative;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, rgba(40, 26, 16, 0.92), rgba(22, 14, 9, 0.92));
+  border: 1px solid rgba(201, 162, 74, 0.6);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.35), inset 0 0 0 4px rgba(201, 162, 74, 0.15), 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+.kov-card__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #f0d48a;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.3);
+}
+.kov-card__title small {
+  font-size: 0.8em;
+  color: #cbbb95;
+}
+.kov__icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: #e6c877;
+}
+.kov__icon--alert {
+  color: #e6c877;
+}
+.kov-empty {
+  margin: 4px 0;
+  font-style: italic;
+  color: #b9a982;
+  list-style: none;
+}
+
+/* ── kingdom dashboard layout ── */
+.kov {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 31%);
+  gap: 18px;
+  align-items: start;
+}
+.kov__main {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.kov__side {
+  display: grid;
+  gap: 14px;
+  margin-top: -50px;
+}
+.kov__row {
+  display: grid;
+  gap: 14px;
+}
+.kov__row--top {
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 30%);
+}
+.kov__row--bottom {
+  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+}
+.kov__stack {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.kov__heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 -4px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #e6c877;
+}
+
+/* realm card */
+.kov-realm {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  overflow: hidden;
+  min-height: 190px;
+}
+.kov-realm__crest {
+  width: 120px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+}
+.kov-realm__info {
+  position: relative;
+  z-index: 1;
+  max-width: 330px;
+}
+.kov-realm__art {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: auto;
+  opacity: 0.95;
+  pointer-events: none;
+}
+.kov-kv {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.kov-kv > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-ui);
+  font-size: 1.02rem;
+}
+.kov-kv dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d9c69a;
+}
+.kov-kv dt .kov__icon {
+  width: 18px;
+  height: 18px;
+  color: #c9a24a;
+}
+.kov-kv dd {
+  margin: 0;
+  font-weight: 700;
+  color: #f4e8cc;
+}
+.kov-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  font: inherit;
+  color: #f4e8cc;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.kov-link .kov__icon {
+  width: 16px;
+  height: 16px;
+}
+.kov-link:hover {
+  color: #f0d48a;
+}
+
+/* annual balance */
+.kov-balance__row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  font-family: var(--font-ui);
+  font-size: 1.15rem;
+  color: #efe2c2;
+}
+.kov-balance__row + .kov-balance__row {
+  border-top: 1px solid rgba(201, 162, 74, 0.2);
+}
+.kov-balance__ico .kov__icon {
+  width: 28px;
+  height: 28px;
+}
+.kov-balance__row b {
+  font-size: 1.2rem;
+}
+.kov-balance__row b small {
+  font-size: 0.85em;
+  font-weight: 500;
+}
+.kov-balance .pos,
+.kov-recent .pos {
+  color: #9bd06a;
+}
+.kov-balance .neg,
+.kov-recent .neg {
+  color: #ef7a64;
+}
+
+/* indicators */
+.kov-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.kov-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 10px 12px;
+}
+.kov-stat__icon {
+  width: 30px;
+  height: 30px;
+  color: #e6c877;
+}
+.kov-stat__label {
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f0e2c0;
+}
+.kov-trend {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.kov-trend--up {
+  color: #9bd06a;
+}
+.kov-trend--down {
+  color: #ef6a54;
+}
+.kov-trend--flat {
+  color: #cbbb95;
+}
+.kov-seg {
+  display: flex;
+  gap: 3px;
+}
+.kov-seg i {
+  width: 18px;
+  height: 7px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.kov-seg--gold i.on {
+  background: #e6b54e;
+}
+.kov-seg--red i.on {
+  background: #d8473a;
+}
+.kov-seg--green i.on {
+  background: #7cc24a;
+}
+.kov-seg--amber i.on {
+  background: #e6a63a;
+}
+.kov-seg--blue i.on {
+  background: #5d8fd6;
+}
+
+/* mini map */
+.kov-card__title .kov-iconbtn {
+  margin-left: auto;
+}
+.kov-iconbtn {
+  padding: 2px;
+  color: #e6c877;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.kov-minimap {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.kov-minimap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: sepia(0.55) saturate(0.85) brightness(0.95);
+  border-radius: 4px;
+}
+
+/* lists */
+.kov-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kov-list li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-ui);
+  font-size: 0.98rem;
+  color: #efe2c2;
+}
+.kov-list .kov__icon {
+  width: 20px;
+  height: 20px;
+}
+.kov-list__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kov-list__when {
+  font-size: 0.88rem;
+  color: #b9a982;
+  white-space: nowrap;
+}
+
+/* chart */
+.kov-chart {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.kov-chart__plot {
+  width: 100%;
+  height: auto;
+}
+.kov-chart__legend {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  color: #efe2c2;
+}
+.kov-chart__legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kov-chart__legend .kov__icon {
+  width: 18px;
+  height: 18px;
+  color: currentColor;
+}
+.kov-chart__note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: #b9a982;
+}
+
+/* ledger button */
+.kov-ledger {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 26px;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #f0d48a;
+  background: linear-gradient(180deg, #2a1d12, #170f09);
+  border: 1px solid rgba(201, 162, 74, 0.75);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.kov-ledger:hover {
+  border-color: #f0d48a;
+}
+
+/* side column */
+.kov-goal__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.kov-goal__text {
+  grid-column: 1 / -1;
+  font-family: var(--font-ui);
+  font-size: 1.02rem;
+  color: #efe2c2;
+}
+.kov-goal__bar {
+  align-self: center;
+  height: 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(201, 162, 74, 0.35);
+  overflow: hidden;
+}
+.kov-goal__bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #b8893c, #f0c878);
+}
+.kov-goal__num {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  color: #f0e2c0;
+}
+.kov-rows {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kov-rows button {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  font-family: var(--font-ui);
+  font-size: 0.98rem;
+  text-align: left;
+  color: #efe2c2;
+  background: rgba(255, 230, 180, 0.05);
+  border: 1px solid rgba(201, 162, 74, 0.2);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.kov-rows button:hover {
+  border-color: rgba(240, 212, 138, 0.7);
+}
+.kov-rows button span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kov__chev {
+  width: 16px;
+  height: 16px;
+  color: #e6c877;
+}
+
+@media (max-width: 1280px) {
+  .kov {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kov__side {
+    margin-top: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .kov-realm__art {
+    display: none;
+  }
+}
+@media (max-height: 1000px) {
+  .navrail .navrail__item {
+    height: 46px;
+  }
+}
+
+/* fixes after first look */
+.kov__side {
+  margin-top: 0;
+}
+.kov-realm {
+  grid-template-columns: auto minmax(0, 1fr);
+  padding-right: 34%;
+}
+.kov-realm__art {
+  width: 34%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+.kov-realm__info {
+  max-width: none;
+}
+.kov-chart__plot {
+  max-height: 130px;
+}
+.navpanel__decor {
+  z-index: 0;
+  width: min(30%, 420px);
+}
+.kov-kv dd,
+.kov-link {
+  white-space: nowrap;
+}
+.kov-realm {
+  padding-right: 30%;
+}
+.kov-realm__art {
+  width: 30%;
+}
+.navpanel__card {
+  font-size: 1.08rem;
+}
+
+/* ── Panel fills the whole play area; content fits without scrolling on 900px screens ── */
+.navpanel {
+  top: 8px;
+  bottom: 8px;
+  right: 8px;
+  left: calc(var(--rail-w) + 8px);
+  z-index: 25;
+}
+.game[data-nav='expanded'] .game__bottom {
+  display: none;
+}
+.navpanel .navpanel__head {
+  padding: 12px 24px 6px 96px;
+}
+.navpanel .navpanel__title {
+  font-size: 1.75rem;
+}
+.navpanel__icon svg {
+  width: 38px;
+  height: 38px;
+}
+.navpanel .navpanel__body {
+  padding: 4px 22px 18px;
+}
+.kov,
+.kov__main,
+.kov__side,
+.kov__stack,
+.kov__row {
+  gap: 12px;
+}
+.kov-card {
+  padding: 10px 14px;
+}
+.kov-card__title {
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  font-size: 1.18rem;
+}
+.kov-realm {
+  min-height: 0;
+}
+.kov-realm__crest {
+  width: 96px;
+}
+.kov-balance__row {
+  padding: 6px 0;
+}
+.kov-stat {
+  padding: 10px 8px 9px;
+}
+.kov-stat__icon {
+  width: 26px;
+  height: 26px;
+}
+.kov__heading {
+  margin: 0 0 -4px;
+}
+/* bottom row grows to the remaining height */
+.kov__main {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+.kov {
+  height: 100%;
+}
+.kov__row--bottom {
+  min-height: 0;
+}
+.kov-mapcard {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.kov-minimap {
+  flex: 1;
+  min-height: 0;
+}
+.kov-minimap svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+}
+.kov-trends .kov-chart__plot {
+  max-height: 110px;
+}
+.kov-ledger {
+  padding: 9px 22px;
+  font-size: 1.1rem;
+}
+
+/* realm card, mockup layout: crest | info list (values in one column) | castle art fading in */
+.kov-realm {
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 22px;
+  padding: 12px 0 12px 22px;
+  padding-right: 0;
+}
+.kov-realm__info {
+  width: min(100%, 360px);
+}
+.kov-realm .kov-card__title {
+  font-size: 1.3rem;
+}
+.kov-realm__art {
+  width: 38%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.kov-kv {
+  gap: 2px;
+}
+.kov-kv > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  padding: 3px 0;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 1.1rem;
+}
+.kov-kv dt {
+  gap: 12px;
+}
+.kov-kv dd {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.kov-link {
+  justify-content: flex-end;
+}
+.kov-link .kov__icon {
+  color: #c9a24a;
+}
+.kov-realm {
+  grid-template-columns: 90px 236px;
+  gap: 16px;
+  padding-left: 18px;
+}
+.kov-realm__crest {
+  width: 90px;
+}
+.kov-realm__info {
+  width: 236px;
+}
+.kov-realm__art {
+  width: calc(100% - 372px);
+  min-width: 120px;
+}
+.kov-kv > div {
+  font-size: 1.04rem;
+  gap: 10px;
+}
+@media (max-width: 1280px) {
+  .kov-realm__art {
+    display: block;
+  }
+}
+.kov-realm__art {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%);
+  mask-image: linear-gradient(90deg, transparent, #000 35%);
+}
+
+/* ── Indicator tiles with the painted frames and icons (from the user's mockup) ── */
+.kov-stat.kov-stat--art {
+  position: relative;
+  display: block;
+  aspect-ratio: 429 / 288;
+  padding: 0;
+  background: center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  container-type: inline-size;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+}
+.kov-stat--art .kov-stat__label {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 48.5%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 9.2cqw;
+  font-weight: 700;
+  color: #f4e6c4;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+.kov-stat--art .kov-seg {
+  position: absolute;
+  left: 50%;
+  top: 79%;
+  transform: translate(-50%, -50%);
+  gap: 1.4cqw;
+}
+.kov-stat--art .kov-seg i {
+  width: 12.4cqw;
+  height: 3.4cqw;
+  border-radius: 1.2cqw;
+  background: rgba(70, 58, 46, 0.85);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+.kov-stat--art .kov-seg--gold i.on,
+.kov-stat--art .kov-seg--amber i.on {
+  background: linear-gradient(180deg, #f0c45a, #c9922e);
+}
+.kov-stat--art .kov-seg--red i.on {
+  background: linear-gradient(180deg, #e0463c, #a82820);
+}
+.kov-stat--art .kov-seg--green i.on {
+  background: linear-gradient(180deg, #6fd03c, #3f9a1e);
+}
+.kov-stat--art .kov-seg--blue i.on {
+  background: linear-gradient(180deg, #4f86e0, #2c5bb4);
+}
+.kov-stat--art .kov-trend {
+  position: absolute;
+  top: 10%;
+  right: 11%;
+  width: 10cqw;
+  height: 10cqw;
+}
+.kov-stat--art .kov-trend--up {
+  color: #4fc23a;
+}
+.kov-stat--art .kov-trend--down {
+  color: #e0342a;
+}
+.kov-stat--art .kov-stat__label { top: 58%; }
+.kov-stat--art .kov-seg { top: 80.5%; }
+
+/* ── Annual balance: painted panel (from the user's mockup) with live text ──
+   Art 1345x960; positions below are percentages of it. */
+.kov-balance2 {
+  position: relative;
+  align-self: start;
+  aspect-ratio: 1345 / 960;
+  background: url(/ui/balance-panel.png) center / 100% 100% no-repeat;
+  container-type: inline-size;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
+}
+.kov-balance2__title {
+  position: absolute;
+  left: 24.5%;
+  top: 11.5%;
+  margin: 0;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 8.6cqw;
+  font-weight: 700;
+  color: #f0d48a;
+  background: linear-gradient(180deg, #fbe7ad, #d9a94e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8));
+  white-space: nowrap;
+}
+.kov-balance2__row {
+  position: absolute;
+  left: 27%;
+  right: 6%;
+  height: 12%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.kov-balance2__row--gold { top: 39.5%; }
+.kov-balance2__row--food { top: 66.5%; }
+.kov-balance2__label {
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 7.2cqw;
+  font-weight: 600;
+  color: #f4e6c4;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.kov-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  width: 37%;
+  height: 100%;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 6.6cqw;
+  font-weight: 700;
+  clip-path: polygon(0 50%, 6% 0, 94% 0, 100% 50%, 94% 100%, 6% 100%);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+.kov-pill--neg {
+  color: #ff6a55;
+  background: linear-gradient(180deg, #6a1c17, #45100d);
+  box-shadow: inset 0 0 0 2px rgba(220, 90, 70, 0.6);
+}
+.kov-pill--pos {
+  color: #7fe04a;
+  background: linear-gradient(180deg, #2e4a16, #1c300c);
+  box-shadow: inset 0 0 0 2px rgba(120, 200, 70, 0.55);
+}
+.kov-pill--flat {
+  color: #e6d6b0;
+  background: rgba(0, 0, 0, 0.35);
+}
+.kov-pill__arrow {
+  width: 6cqw;
+  height: 6cqw;
+}
+.kov-balance2__title { top: 9%; font-size: 8cqw; }
+.kov-pill { width: 42%; font-size: 5.8cqw; gap: 1.4cqw; }
+
+/* pills: real outline that follows the pointed ends (inset shadow got cut by clip-path) */
+.kov-balance2__row {
+  right: 7%;
+}
+.kov-pill {
+  position: relative;
+  width: 40%;
+  height: 78%;
+  padding: 0 4cqw 0 3cqw;
+  gap: 1.8cqw;
+  font-size: 5.4cqw;
+  box-shadow: none;
+  clip-path: polygon(0 50%, 3.2cqw 0, calc(100% - 3.2cqw) 0, 100% 50%, calc(100% - 3.2cqw) 100%, 3.2cqw 100%);
+}
+.kov-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0.45cqw 0.6cqw;
+  z-index: 0;
+  clip-path: polygon(0 50%, 2.9cqw 0, calc(100% - 2.9cqw) 0, 100% 50%, calc(100% - 2.9cqw) 100%, 2.9cqw 100%);
+}
+.kov-pill > * ,
+.kov-pill {
+  isolation: isolate;
+}
+.kov-pill--neg {
+  background: #c25042;
+}
+.kov-pill--neg::before {
+  background: linear-gradient(180deg, #6c1d18, #43100c);
+}
+.kov-pill--pos {
+  background: #6cbf3e;
+}
+.kov-pill--pos::before {
+  background: linear-gradient(180deg, #30501a, #1b300c);
+}
+.kov-pill--flat {
+  background: rgba(201, 162, 74, 0.6);
+}
+.kov-pill--flat::before {
+  background: #1d140d;
+}
+.kov-pill__arrow {
+  position: relative;
+  z-index: 1;
+  width: 4.8cqw;
+  height: 4.8cqw;
+}
+.kov-pill__text {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+/* centre the pills in the column right of the painted divider (art: divider at 62.7%, frame edge ~96%) */
+.kov-balance2__row--gold { top: 36.8%; }
+.kov-balance2__row--food { top: 63.8%; }
+.kov-balance2__row .kov-pill {
+  position: absolute;
+  left: calc((79.5% - 27%) / 0.66);
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* ── Economy header: purchased painted banner with live text ── */
+.navpanel--economy .navpanel__head,
+.navpanel--economy .navpanel__ribbon,
+.navpanel--economy .navpanel__scene {
+  display: none;
+}
+.ecoh {
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1657 / 271;
+  margin: 0 0 14px;
+  container-type: inline-size;
+  background: url(/ui/eco-head.png) center / 100% 100% no-repeat;
+  color: #f2e6cc;
+  font-family: var(--font-body, 'EB Garamond', serif);
+}
+.ecoh > * {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  line-height: 1;
+}
+.ecoh__title {
+  left: 14.4%;
+  top: 16.6%;
+  font-family: var(--font-display);
+  font-size: 2.35cqw;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #f3e2b0;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+}
+.ecoh__sub {
+  left: 14.4%;
+  top: 36.4%;
+  font-size: 1.42cqw;
+  font-style: italic;
+  color: #ecdcbc;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.ecoh__label {
+  top: 61.4%;
+  font-size: 1.3cqw;
+  color: #e9d7af;
+}
+.ecoh__label--treasury { left: 17.9%; }
+.ecoh__label--granary { left: 36.3%; }
+.ecoh__label--balance { left: 60.65%; }
+.ecoh__val {
+  top: 79.2%;
+  font-size: 1.42cqw;
+  color: #f4ead4;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.ecoh__val b {
+  font-size: 1.95cqw;
+  font-weight: 600;
+  margin-right: 0.2em;
+}
+.ecoh__val--treasury { left: 21.6%; }
+.ecoh__val--granary { left: 39.7%; }
+.ecoh__val--gold { left: 65.3%; }
+.ecoh__val--food { left: 83.9%; }
+.ecoh__val--neg { color: #e8473b; }
+.ecoh__val--pos { color: #5fc24c; }
+.ecoh__close {
+  top: 13%;
+  right: 1.6%;
+  width: 2.2cqw;
+  height: 2.2cqw;
+  min-width: 26px;
+  min-height: 26px;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: #f0d48a;
+  background: rgba(20, 13, 8, 0.7);
+  border: 1px solid rgba(201, 162, 74, 0.6);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ecoh__close:hover {
+  border-color: #f0d48a;
+}
+
+/* ── Economy body: ledger column on the left, the rest on the right ── */
+.ecov {
+  display: grid;
+  grid-template-columns: minmax(300px, 28%) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.ecov__main {
+  min-width: 0;
+}
+.ecob {
+  display: flex;
+  flex-direction: column;
+}
+.ecob__card {
+  position: relative;
+  padding: 14px 20px 14px;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  color: #efe2c4;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(110, 70, 30, 0.18), transparent 60%),
+    linear-gradient(180deg, #22160d, #180f08);
+  border: 1.5px solid #b98b3c;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 4px #150d07,
+    inset 0 0 0 5px rgba(201, 162, 74, 0.35),
+    0 8px 22px rgba(0, 0, 0, 0.5);
+}
+.ecob__title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 6px;
+  padding: 4px 0 10px;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 1.38em;
+  font-weight: 500;
+  color: #efcf85;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.25);
+}
+.ecob__title img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.ecob__title--food {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(201, 162, 74, 0.3);
+}
+.ecob__group {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  padding: 8px 4px 6px 4px;
+  font-size: 1.32em;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.12);
+}
+.ecob__group--pos { color: #6fca4c; }
+.ecob__group--neg { color: #e5463a; }
+.ecob__group b { font-weight: 500; }
+.ecob__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ecob__row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 4px 5px 14px;
+  font-size: 1.15em;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.1);
+}
+.ecob__ico {
+  width: 28px;
+  height: 26px;
+  object-fit: contain;
+}
+.ecob__row--total .ecob__label {
+  font-weight: 700;
+  color: #f6ecd2;
+}
+.ecob__v {
+  font-weight: 500;
+  font-size: 1.15em;
+}
+.ecob__v--pos { color: #6fca4c; }
+.ecob__v--neg { color: #e5463a; }
+.ecob__v--flat { color: #cbbb95; }
+.ecob__decor {
+  display: block;
+  width: 100%;
+  margin-top: -4px;
+  pointer-events: none;
+}
+.navpanel--economy .navpanel__decor { display: none; }
+
+/* ── Economy: province indicators ── */
+.ecov__main {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.ecop {
+  padding: 8px 20px 16px;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  color: #efe2c4;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(110, 70, 30, 0.16), transparent 60%),
+    linear-gradient(180deg, #1f140c, #170f08);
+  border: 1.5px solid #b98b3c;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 4px #150d07, inset 0 0 0 5px rgba(201, 162, 74, 0.35), 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+.ecop__title {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 0;
+  padding: 8px 14px 12px;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 1.5em;
+  font-weight: 600;
+  color: #f0d79a;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.2);
+}
+.ecop__title img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+.ecop__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ecop__table th {
+  padding: 14px 8px 12px;
+  font-size: 1.08em;
+  font-weight: 500;
+  color: #e6c682;
+  text-align: center;
+  white-space: nowrap;
+  background: rgba(10, 6, 3, 0.35);
+  border-bottom: 1px solid rgba(201, 162, 74, 0.18);
+}
+.ecop__th-prov {
+  text-align: left !important;
+}
+.ecop__th-prov img {
+  width: 24px;
+  height: 20px;
+  margin: 0 22px 0 10px;
+  vertical-align: middle;
+  object-fit: contain;
+}
+.ecop__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.ecop__caret {
+  display: inline-block;
+  width: 8px;
+  height: 12px;
+  background:
+    linear-gradient(to top right, transparent 50%, #e6c682 50%) left top / 50% 5px no-repeat,
+    linear-gradient(to top left, transparent 50%, #e6c682 50%) right top / 50% 5px no-repeat,
+    linear-gradient(to bottom right, transparent 50%, #e6c682 50%) left bottom / 50% 5px no-repeat,
+    linear-gradient(to bottom left, transparent 50%, #e6c682 50%) right bottom / 50% 5px no-repeat;
+}
+.ecop__caret.is-asc { background-size: 50% 0, 50% 0, 50% 5px, 50% 5px; }
+.ecop__caret.is-desc { background-size: 50% 5px, 50% 5px, 50% 0, 50% 0; }
+.ecop__info {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  font-size: 0.8em;
+  font-weight: 700;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+.ecop__table td {
+  padding: 6px 8px;
+  text-align: center;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.08);
+}
+.ecop__table td:first-child {
+  text-align: left;
+}
+.ecop__prov {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.ecop__thumb {
+  flex: none;
+  width: 76px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+}
+.ecop__prov b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.2em;
+  font-weight: 600;
+  color: #f6ecd2;
+}
+.ecop__prov small {
+  display: block;
+  margin-left: 26px;
+  font-size: 0.98em;
+  color: #d9c69a;
+}
+.ecop__crown {
+  width: 20px;
+  height: 16px;
+  object-fit: contain;
+}
+.ecop__tax {
+  display: inline-block;
+  min-width: 124px;
+  padding: 5px 16px;
+  font-size: 1.08em;
+  color: #f3e6c6;
+  background: linear-gradient(180deg, #2a1b10, #1d1309);
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  border-radius: 5px;
+}
+.ecop__num {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15em;
+  color: #f3e6c6;
+}
+.ecop__num img {
+  width: 26px;
+  height: 24px;
+  object-fit: contain;
+}
+.ecop__stabcell {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+.ecop__stabcell b {
+  min-width: 24px;
+  font-size: 1.15em;
+  font-weight: 500;
+  color: #f3e6c6;
+}
+.ecop-stab {
+  position: relative;
+  display: block;
+  width: 136px;
+  height: 11px;
+  border-radius: 6px;
+  background: #120b06;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+.ecop-stab i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 6px;
+}
+.ecop-stab::after {
+  /* the bar is drawn as five segments */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 2px), rgba(18, 11, 6, 0.95) calc(20% - 2px) 20%);
+}
+.ecop-stab--bad i { background: linear-gradient(180deg, #ee4a3a, #b4231a); }
+.ecop-stab--mid i { background: linear-gradient(180deg, #f3c24a, #c88f1c); }
+.ecop-stab--good i { background: linear-gradient(180deg, #6fd04a, #3c9a22); }
+.ecop__warn {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 14px 0 0;
+  padding: 9px 18px;
+  font-size: 1.12em;
+  color: #f3e6c6;
+  background: linear-gradient(180deg, #4a1210, #3a0d0b);
+  border: 1px solid rgba(200, 70, 55, 0.6);
+  border-radius: 6px;
+}
+.ecop__warn-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-weight: 800;
+  color: #fff;
+  background: radial-gradient(circle at 40% 35%, #ff4a3a, #c51a12);
+  border-radius: 50%;
+}
+
+/* ── Economy: tax policy cards ── */
+.ecot {
+  padding: 12px 18px 18px;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  color: #efe2c4;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(110, 70, 30, 0.16), transparent 60%),
+    linear-gradient(180deg, #1f140c, #170f08);
+  border: 1.5px solid #b98b3c;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 4px #150d07, inset 0 0 0 5px rgba(201, 162, 74, 0.35), 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+.ecot__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 2px 4px 14px;
+}
+.ecot__title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 1.6em;
+  font-weight: 600;
+  color: #f3e3b8;
+}
+.ecot__title img {
+  width: 44px;
+  height: 38px;
+  object-fit: contain;
+}
+.ecot__info {
+  width: 24px;
+  height: 24px;
+  font-size: 0.95em;
+  color: #e6c06a;
+}
+.ecot__all {
+  position: relative;
+}
+.ecot__allbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px 7px 12px;
+  font-family: inherit;
+  font-size: 1.05em;
+  color: #f3e3b8;
+  background: linear-gradient(180deg, #4a2c12, #2e1b0b);
+  border: 1.5px solid #c69a46;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.15);
+  cursor: pointer;
+}
+.ecot__allbtn img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+.ecot__allbtn:hover:not(:disabled) {
+  border-color: #f0d48a;
+}
+.ecot__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 5;
+  display: grid;
+  min-width: 160px;
+  background: #1b120a;
+  border: 1px solid #c69a46;
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.ecot__menu button {
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 1.02em;
+  text-align: left;
+  color: #f0e2c0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.ecot__menu button:hover {
+  background: rgba(201, 162, 74, 0.15);
+}
+.ecot__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+.ecot__card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  padding: 12px 14px 14px;
+  background: linear-gradient(180deg, #21150c, #180f08);
+  border: 1px solid rgba(201, 162, 74, 0.45);
+  border-radius: 8px;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.35);
+}
+.ecot__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.14);
+}
+.ecot__thumb {
+  flex: none;
+  width: 84px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 5px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+}
+.ecot__thumb--capital {
+  outline: 1.5px solid #d4a64a;
+  outline-offset: 1px;
+}
+.ecot__name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: 0 auto;
+  font-size: 1.18em;
+  font-weight: 600;
+  color: #f3e6c6;
+  white-space: nowrap;
+}
+.ecot__name img {
+  width: 20px;
+  height: 16px;
+  object-fit: contain;
+}
+.ecot__gold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.15em;
+  color: #f3e6c6;
+}
+.ecot__gold img {
+  width: 28px;
+  height: 24px;
+  object-fit: contain;
+}
+.ecot__seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px;
+  background: rgba(10, 6, 3, 0.5);
+  border: 1px solid rgba(201, 162, 74, 0.2);
+  border-radius: 6px;
+}
+.ecot__seg button {
+  height: 36px;
+  font-family: inherit;
+  font-size: 1.05em;
+  color: #e9d8b2;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ecot__seg button:hover:not(:disabled):not(.on) {
+  background: rgba(201, 162, 74, 0.1);
+}
+.ecot__seg button.on {
+  color: #fbeed2;
+  background: linear-gradient(180deg, #a32a22, #72160f);
+  box-shadow: inset 0 1px 0 rgba(255, 170, 150, 0.2);
+}
+.ecot__seg button:disabled {
+  cursor: default;
+}
+
+/* ── Economy: proportions matched to the full reference ── */
+.ecoh { margin-bottom: 12px; }
+.ecov { grid-template-columns: minmax(280px, 26.5%) minmax(0, 1fr); gap: 20px; }
+.ecov__main { gap: 18px; }
+.ecob__card { padding: 10px 16px 10px; }
+.ecob__title { padding: 2px 0 8px; margin-bottom: 4px; font-size: 1.3em; }
+.ecob__group { padding: 5px 4px 4px; font-size: 1.24em; }
+.ecob__row { padding: 3px 4px 3px 12px; font-size: 1.08em; }
+.ecob__v { font-size: 1.08em; }
+.ecob__title--food { margin-top: 6px; padding-top: 10px; }
+.ecop { padding: 6px 16px 14px; }
+.ecop__title { padding: 6px 12px 8px; font-size: 1.42em; }
+.ecop__title img { width: 34px; height: 34px; }
+.ecop__table th { padding: 10px 8px 9px; font-size: 1.02em; }
+.ecop__table td { padding: 4px 8px; }
+.ecop__thumb { width: 70px; height: 40px; }
+.ecop__prov b { font-size: 1.12em; }
+.ecop__prov small { font-size: 0.92em; }
+.ecop__tax { min-width: 112px; padding: 3px 14px; font-size: 1.02em; }
+.ecop__num { font-size: 1.08em; }
+.ecop__warn { margin-top: 10px; padding: 7px 16px; font-size: 1.06em; }
+.ecot { padding: 8px 16px 14px; }
+.ecot__head { padding: 2px 4px 10px; }
+.ecot__title { font-size: 1.45em; }
+.ecot__card { gap: 10px; padding: 10px 12px 12px; }
+.ecot__top { padding-bottom: 8px; }
+.ecot__thumb { width: 78px; height: 44px; }
+.ecot__name { font-size: 1.1em; }
+.ecot__gold { font-size: 1.08em; }
+.ecot__seg button { height: 32px; font-size: 1em; }
+.ecot__grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.ecop__th-prov { width: 30%; }
+
+/* Economy text scales with the panel width like the reference (designed at ~1536px). */
+.navpanel--economy .navpanel__body { container-type: inline-size; }
+.ecov { font-size: clamp(13px, 1.04cqw, 20px); }
+.ecob__ico { width: 1.75em; height: 1.6em; }
+.ecob__title img { width: 1.6em; height: 1.6em; }
+.ecob__row { grid-template-columns: 2.2em minmax(0, 1fr) auto; }
+.ecop__thumb { width: 4.4em; height: 2.55em; }
+.ecop__num img { width: 1.6em; height: 1.45em; }
+.ecop__title img { width: 2.1em; height: 2.1em; }
+.ecot__thumb { width: 4.9em; height: 2.75em; }
+.ecot__gold img { width: 1.7em; height: 1.45em; }
+.ecot__title img { width: 2.6em; height: 2.3em; }
+.ecot__grid { grid-template-columns: repeat(auto-fit, minmax(13.5em, 1fr)); }
+.ecov { grid-template-columns: minmax(17em, 26.5%) minmax(0, 1fr); }
+
+/* ── Kingdom header: dark parchment band with gold rules (no logo) ── */
+.navpanel--kingdom .navpanel__ribbon,
+.navpanel--kingdom .navpanel__scene,
+.navpanel--kingdom .navpanel__icon {
+  display: none;
+}
+.navpanel--kingdom .navpanel__head {
+  position: relative;
+  margin: 8px 22px 10px;
+  padding: 14px 24px 16px 76px;
+  min-height: 112px;
+  background:
+    radial-gradient(ellipse 60% 120% at 30% 40%, rgba(120, 80, 35, 0.22), transparent 70%),
+    radial-gradient(ellipse 40% 90% at 95% 60%, rgba(150, 100, 50, 0.16), transparent 70%),
+    linear-gradient(180deg, #33200f 0%, #2c1b0b 45%, #27180a 100%);
+  border-top: 2px solid #c08d3c;
+  border-bottom: 2px solid #e6c56e;
+  box-shadow:
+    inset 0 3px 0 #0a0502,
+    inset 0 -3px 0 #1a0f06,
+    0 6px 16px rgba(0, 0, 0, 0.45);
+}
+.navpanel--kingdom .navpanel__head::before {
+  /* the gold divider with its diamond on the left */
+  content: '';
+  position: absolute;
+  left: 22px;
+  top: 10%;
+  height: 80%;
+  aspect-ratio: 34 / 204;
+  background: url(/ui/kg-divider.png) center / 100% 100% no-repeat;
+}
+.navpanel--kingdom .navpanel__titles {
+  display: grid;
+  gap: 10px;
+}
+.navpanel--kingdom .navpanel__title {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 8px;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fbe7a6 0%, #e8bf62 55%, #c8932f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.7));
+}
+.navpanel--kingdom .navpanel__title::before {
+  /* the thin gold rule under the title, fading out to the right */
+  content: '';
+  position: absolute;
+  left: -4px;
+  bottom: 0;
+  width: calc(100% + 60px);
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(214, 170, 82, 0.15), #d6aa52 20%, rgba(214, 170, 82, 0));
+}
+.navpanel--kingdom .navpanel__title::after {
+  /* the flourish after the title */
+  content: '';
+  width: 160px;
+  height: 29px;
+  align-self: flex-end;
+  margin-bottom: 4px;
+  background: url(/ui/kg-flourish.png) left center / 100% 100% no-repeat;
+}
+.navpanel--kingdom .navpanel__subtitle {
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 1.5rem;
+  font-style: italic;
+  color: #f2dc9e;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.navpanel--kingdom .navpanel__close {
+  align-self: flex-start;
+}
+.navpanel--kingdom .navpanel__title { font-size: 2.6rem; font-weight: 800; }
+.navpanel--kingdom .navpanel__subtitle { font-size: 1.6rem; }
+
+/* ── Kingdom header v2: the user's reference art (crown + castle scenery), live text on top ── */
+.navpanel--kingdom .navpanel__head {
+  display: block;
+  min-height: 0;
+  margin: 0 0 8px;
+  padding: 0;
+  aspect-ratio: 1587 / 116;
+  container-type: inline-size;
+  background: url(/ui/kg-head.png) center / 100% 100% no-repeat;
+  border: 0;
+  box-shadow: none;
+}
+.navpanel--kingdom .navpanel__head::before {
+  display: none;
+}
+.navpanel--kingdom .navpanel__titles {
+  display: block;
+}
+.navpanel--kingdom .navpanel__title,
+.navpanel--kingdom .navpanel__subtitle {
+  position: absolute;
+  left: 7.2%;
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  line-height: 1;
+}
+.navpanel--kingdom .navpanel__title {
+  top: 45%;
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2.6cqw;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-variant: normal;
+  background: none;
+  color: #f3dca0;
+  filter: none;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+}
+.navpanel--kingdom .navpanel__title::before,
+.navpanel--kingdom .navpanel__title::after {
+  display: none;
+}
+.navpanel--kingdom .navpanel__subtitle {
+  top: 83%;
+  font-size: 1.5cqw;
+  color: #efd9a8;
+}
+.navpanel--kingdom .navpanel__close {
+  position: absolute;
+  top: 18%;
+  right: 1.4%;
+}
+
+/* Economy header sized like the reference: art trimmed to the cards (no extra bottom band, no corner) */
+.ecoh {
+  aspect-ratio: 1645 / 258;
+  margin: 0 0 18px;
+  background-image: url(/ui/eco-head-2.png);
+}
+.ecoh__title { left: 14.5%; top: 17.4%; }
+.ecoh__sub { left: 14.5%; top: 38.2%; }
+.ecoh__label { top: 64.5%; }
+.ecoh__label--treasury { left: 18.03%; }
+.ecoh__label--granary { left: 36.56%; }
+.ecoh__label--balance { left: 61.09%; }
+.ecoh__val { top: 83.2%; }
+.ecoh__val--treasury { left: 21.76%; }
+.ecoh__val--granary { left: 39.99%; }
+.ecoh__val--gold { left: 65.78%; }
+.ecoh__val--food { left: 84.51%; }
+.ecoh__close { top: 6%; }
+.ecoh { background-image: url(/ui/eco-head-3.png); }
+.ecoh__title { font-size: 2.75cqw; }
+.ecoh__sub { font-size: 1.62cqw; }
+.ecoh__label { font-size: 1.48cqw; }
+.ecoh__val { font-size: 1.62cqw; }
+.ecoh__val b { font-size: 2.2cqw; }
+.ecov { font-size: clamp(13px, 1.13cqw, 21px); }
+.ecoh__title { font-size: 2.6cqw; letter-spacing: 0.03em; } .ecoh__label { color: #f0e0bc; }
+
+
+
+/* Economy fits the screen without scrolling: smaller type and spacing; the left decor
+   only fills whatever height the right column leaves. */
+.ecov { font-size: clamp(11px, 0.9cqw, 18px); align-items: stretch; }
+.ecob { min-height: 0; }
+.ecob__decor { flex: 1 1 0; min-height: 0; height: 0; object-fit: cover; object-position: center top; }
+.ecoh { margin-bottom: 10px; }
+.ecov__main { gap: 12px; }
+.ecop__table th { padding: 7px 8px 6px; }
+.ecop__table td { padding: 3px 8px; }
+.ecop__warn { margin-top: 8px; padding: 5px 14px; }
+.ecot__card { gap: 8px; padding: 8px 10px 10px; }
+.ecot__top { padding-bottom: 6px; }
+.ecot__seg button { height: 2.2em; }
+.navpanel--economy .navpanel__body { padding-top: 0; padding-bottom: 10px; }
+.ecob__decor { object-position: center 70%; }
+
+/* ── Economy v2 (reference economy_ref_v2): framed panels with gold corner flourishes,
+   body fills the panel height, decor inside the ledger frame, square close button. ── */
+.navpanel--economy .navpanel__body {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 0 1.2cqw 1.1cqw;
+}
+.navpanel--economy .ecoh { flex: none; margin-bottom: 1.15cqw; }
+.ecov {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-columns: minmax(16em, 24.4%) minmax(0, 1fr);
+  gap: 1.2cqw;
+  align-items: stretch;
+  font-size: clamp(11px, 0.92cqw, 18px);
+}
+/* shared frame */
+.ecob__card,
+.ecop,
+.ecot {
+  position: relative;
+  border: 1.5px solid #c0913f;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(120, 78, 34, 0.16), transparent 60%),
+    linear-gradient(180deg, #201509, #150d06);
+  box-shadow:
+    inset 0 0 0 5px #120a05,
+    inset 0 0 0 6px rgba(201, 162, 74, 0.45),
+    0 8px 22px rgba(0, 0, 0, 0.55);
+}
+.ecob__card::after,
+.ecop::after,
+.ecot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  background:
+    url(/ui/eco-corner-tl.svg) left top / 1.9em 1.9em no-repeat,
+    url(/ui/eco-corner-tr.svg) right top / 1.9em 1.9em no-repeat,
+    url(/ui/eco-corner-bl.svg) left bottom / 1.9em 1.9em no-repeat,
+    url(/ui/eco-corner-br.svg) right bottom / 1.9em 1.9em no-repeat;
+}
+
+/* left ledger: fills the column, decor sits inside the frame at the bottom */
+.ecob { min-height: 0; height: 100%; }
+.ecob__card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.7em 1.4em 0.6em;
+}
+.ecob__title {
+  gap: 0.9em;
+  margin: 0;
+  padding: 0.25em 0 0.5em;
+  font-size: 1.25em;
+  font-weight: 500;
+  color: #f0d58e;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.4);
+}
+.ecob__title--food { margin-top: 0.3em; padding-top: 0.55em; border-top: 1px solid rgba(201, 162, 74, 0.45); }
+.ecob__group { padding: 0.35em 0.2em 0.25em 0; font-size: 1.22em; font-weight: 700; }
+.ecob__group b { font-weight: 700; }
+.ecob__row { padding: 0.22em 0.2em 0.22em 1.2em; font-size: 1.05em; border-bottom: 1px solid rgba(201, 162, 74, 0.13); }
+.ecob__row--total .ecob__label { font-weight: 400; color: inherit; }
+.ecob__v { font-weight: 700; font-size: 1.1em; }
+.ecob__v--neg, .ecob__group--neg { color: #ec4b3c; }
+.ecob__v--pos, .ecob__group--pos { color: #66c93f; }
+.ecob__decor {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 0;
+  width: calc(100% + 1.6em);
+  margin: 0.4em -0.8em -0.2em;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+/* right column: provinces table on top, tax policy fills the rest */
+.ecov__main { display: flex; flex-direction: column; gap: 1.15cqw; min-height: 0; }
+.ecop { flex: none; padding: 0.5em 1.3em 1em; }
+.ecop__title { gap: 1em; padding: 0.35em 0.4em 0.45em; font-size: 1.45em; border-bottom: 0; color: #f3dca0; }
+.ecop__table { border-collapse: separate; border-spacing: 0; }
+.ecop__table thead th {
+  padding: 0.6em 0.5em 0.55em;
+  font-size: 1em;
+  color: #ead3a0;
+  background: rgba(6, 3, 1, 0.55);
+  border-bottom: 1px solid rgba(201, 162, 74, 0.2);
+}
+.ecop__table thead th:first-child { border-radius: 6px 0 0 6px; padding-left: 4.2em; }
+.ecop__table thead th:last-child { border-radius: 0 6px 6px 0; }
+.ecop__thico { width: 0.95em; height: 0.95em; margin-right: 0.3em; vertical-align: -0.1em; object-fit: contain; }
+.ecop__table td { padding: 0.3em 0.5em; border-bottom: 1px solid rgba(201, 162, 74, 0.12); }
+.ecop__tax {
+  min-width: 7.6em;
+  padding: 0.28em 1em;
+  font-size: 1.02em;
+  color: #f6e8c6;
+  background: linear-gradient(180deg, #4a3214, #2c1c0a);
+  border: 1px solid #c9973f;
+  border-radius: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 215, 140, 0.18);
+}
+.ecop-stab { width: 10em; height: 0.75em; border-radius: 0.4em; }
+.ecop-stab i { border-radius: 0.4em; }
+.ecop-stab--good i { background: linear-gradient(180deg, #8ad94a, #4c9f24); }
+.ecop-stab--mid i { background: linear-gradient(180deg, #f8c548, #d08f1b); }
+.ecop-stab--bad i { background: linear-gradient(180deg, #f25344, #b8231a); }
+.ecop__stabcell { gap: 1.6em; }
+.ecop__warn { margin-top: 0.55em; padding: 0.5em 1.1em; }
+.ecop__warn-ico { width: 1.75em; height: 1.75em; }
+
+.ecot { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; padding: 0.6em 1.3em 1em; }
+.ecot__head { padding: 0.15em 0.2em 0.6em; }
+.ecot__allbtn { border-color: #c9973f; background: linear-gradient(180deg, #3d260f, #24160a); }
+.ecot__grid { flex: 1 1 auto; align-items: stretch; gap: 1.1em; }
+.ecot__card {
+  justify-content: space-between;
+  gap: 0.5em;
+  padding: 0.6em 0.9em 0.8em;
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  border-radius: 8px;
+}
+.ecot__seg button.on { background: linear-gradient(180deg, #b1271e, #7a140e); }
+
+/* close button: dark square with a gold frame */
+.ecoh__close {
+  top: 7%;
+  right: 1%;
+  width: 3.1cqw;
+  height: 3.1cqw;
+  font-size: 2.1cqw;
+  font-weight: 700;
+  color: #f8e7b8;
+  background: rgba(6, 3, 1, 0.85);
+  border: 1.5px solid #c9973f;
+  border-radius: 0.6cqw;
+  transform: none;
+}
+/* v2 fit: tighter rows so the tax cards stay inside their frame at 1920×1080 and 1440×900 */
+.ecop__table td { padding: 0.18em 0.5em; }
+.ecop__thumb { height: 2.4em; }
+.ecop { padding-bottom: 0.85em; }
+.ecob__row { padding-top: 0.16em; padding-bottom: 0.16em; }
+.ecot { min-height: min-content; }
+.ecot__card { gap: 0.35em; padding: 0.5em 0.9em 0.65em; }
+.ecot__top { padding-bottom: 0.4em; }
+.ecot__thumb { height: 2.5em; }
+.ecot__seg button { height: 2em; }
+/* type follows whichever of width or height is tighter, so 16:10 screens fill like 16:9 */
+.ecov { font-size: clamp(11px, min(1.02cqw, 1.54vh), 18px); }
+/* ledger without decor: larger type, and the spare height is shared out evenly between all rows */
+.ecob__card { font-size: 1.12em; padding-bottom: 0.8em; }
+.ecob__title { flex: none; }
+.ecob__group { flex: 1 1 auto; display: flex; align-items: center; }
+.ecob__list { display: flex; flex-direction: column; flex-basis: auto; }
+.ecob__row { flex: 1 1 auto; }
+
+/* ── Economy header v3 (economy_header_v3 reference): hanging banner, title with fleur-de-lis rule,
+   one combined bar below. Art = public/ui/eco-head-v3.png (baked text removed); all text is live. ── */
+.ecoh { aspect-ratio: 2172 / 385; background-image: url(/ui/eco-head-v3.png); }
+.ecoh__title { left: 13.8%; top: 17.7%; font-size: 3.2cqw; letter-spacing: 0.07em; color: #e9c77e; }
+.ecoh__sub { left: 14.2%; top: 44.6%; font-size: 1.62cqw; color: #ead7b4; }
+.ecoh__label { top: 66.6%; font-size: 1.2cqw; color: #ecdcb8; }
+.ecoh__label--treasury { left: 25.1%; }
+.ecoh__label--granary { left: 41%; }
+.ecoh__label--balance {
+  left: 59.6%;
+  top: 72.4%;
+  transform: translate(-50%, -50%);
+  font-size: 1.38cqw;
+  font-weight: 600;
+  color: #3b2410;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.45);
+}
+.ecoh__val { top: 78.4%; font-size: 1.62cqw; }
+.ecoh__val b { font-size: 2.15cqw; }
+.ecoh__val--treasury { left: 25.1%; }
+.ecoh__val--granary { left: 41%; }
+.ecoh__val--gold { left: 72.1%; top: 74%; font-size: 1.45cqw; }
+.ecoh__val--food { left: 86.8%; top: 74%; font-size: 1.45cqw; }
+.ecoh__val--gold b,
+.ecoh__val--food b { font-size: 2cqw; }
+.ecoh__close {
+  top: 8.1%;
+  right: 1.47%;
+  width: 3cqw;
+  height: 3cqw;
+  min-width: 0;
+  min-height: 0;
+  font-size: 1.9cqw;
+  background: transparent;
+  border-color: transparent;
+  color: #f4e2b4;
+}
+.ecoh__close:hover { border-color: #f0d48a; }
+/* header v3 is taller, so the body type steps down a little to keep the no-scroll fit */
+.ecoh { aspect-ratio: 2172 / 379; }
+.ecov { font-size: clamp(11px, min(1.02cqw, 1.45vh), 18px); }
+.ecob__card { font-size: 1.1em; }
+.ecoh__title { font-size: 3.12cqw; }
+.ecoh__sub { font-size: 1.78cqw; }
+.ecoh__label--balance { font-size: 1.5cqw; }
+
+/* ── Kingdom: soft header edge + no-scroll fit (2026-12-02) ── */
+/* the header art now lives in a pseudo layer that fades out at the bottom and the right,
+   so it melts into the panel instead of ending on a hard line */
+.navpanel--kingdom .navpanel__head {
+  position: relative;
+  isolation: isolate;
+  background: none;
+  margin-bottom: 0;
+}
+.navpanel--kingdom .navpanel__head::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -28px 0;
+  background: url(/ui/kg-head.png) center top / 100% calc(100% - 28px) no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0, #000 62%, transparent 100%);
+  pointer-events: none;
+}
+.navpanel--kingdom .navpanel__body { padding-top: 6px; overflow: hidden; }
+/* the bottom row takes whatever height is left; the trends chart shrinks to fit */
+.navpanel--kingdom .kov { height: 100%; align-items: stretch; }
+.navpanel--kingdom .kov__main { min-height: 0; }
+.navpanel--kingdom .kov__stack { grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.navpanel--kingdom .kov-trends { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.navpanel--kingdom .kov-trends .kov-chart { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
+.navpanel--kingdom .kov-trends .kov-chart__plot { height: 100%; max-height: 100%; min-height: 0; }
+.navpanel--kingdom .kov-mapcard { overflow: hidden; }
+.navpanel--kingdom .kov { grid-template-rows: minmax(0, 1fr); }
+.navpanel--kingdom .kov__side { align-self: start; }
+.navpanel--kingdom .navpanel__body { grid-template-rows: minmax(0, 1fr); }
+.navpanel--kingdom .kov { min-height: 0; }
+@media (max-height: 950px) {
+  .navpanel--kingdom .kov-trends .kov-chart__legend { gap: 2px; font-size: 0.85rem; }
+}
+
+/* Economy header v3: inset from the panel edge inside a gold frame with corner flourishes */
+.navpanel--economy .ecoh {
+  margin: 0.9cqw 0 1.15cqw;
+  border: 1.5px solid #c0913f;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 4px rgba(18, 10, 5, 0.75),
+    inset 0 0 0 5px rgba(201, 162, 74, 0.45),
+    0 8px 22px rgba(0, 0, 0, 0.55);
+  background-clip: padding-box;
+}
+.navpanel--economy .ecoh::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  background:
+    url(/ui/eco-corner-tl.svg) left top / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-tr.svg) right top / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-bl.svg) left bottom / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-br.svg) right bottom / 1.7cqw 1.7cqw no-repeat;
+}

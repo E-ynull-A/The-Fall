@@ -1,5 +1,5 @@
 import { tr } from '../../i18n/i18n';
-import { useState, type Dispatch } from 'react';
+import { useEffect, useState, type Dispatch } from 'react';
 import type { GameState } from '../../types/game';
 import type { ProvinceId } from '../../types/province';
 import type { KingdomId } from '../../types/kingdom';
@@ -31,6 +31,7 @@ export function CardTray({ state, dispatch, selectedProvinceId, collapsed, onTog
   const activeDef = active ? getCardDefinition(active.definitionId) : null;
   const target = { provinceId: selectedProvinceId ?? undefined, kingdomId: targetKingdom ?? undefined };
   const check = active ? checkCardPlay(state, active.instanceId, target) : null;
+  const activeBasicsOk = active ? checkCardBasics(state, active.instanceId).ok : true;
   const rivals = getKingdomList(state).filter((k) => !k.isPlayer && !k.isEliminated);
 
   const play = () => {
@@ -40,51 +41,86 @@ export function CardTray({ state, dispatch, selectedProvinceId, collapsed, onTog
     setTargetKingdom(null);
   };
 
+  const open = !collapsed;
+  // While the cards are being dealt they fly up past the pointer (which is still on the
+  // Decrees button). Ignore the pointer until they land, or the card that happened to pass
+  // under it would open already raised.
+  const [dealing, setDealing] = useState(false);
+  // The raised card is driven by real pointer movement, not CSS :hover: when the hand opens
+  // under a still pointer, no card is raised until the player actually moves onto one.
+  const [hot, setHot] = useState<number | null>(null);
+  useEffect(() => {
+    if (!open) {
+      // A card left selected would reopen raised above the fan; closing the hand clears it.
+      setSelectedCard(null);
+      setTargetKingdom(null);
+      setHot(null);
+      return;
+    }
+    setDealing(true);
+    const timer = window.setTimeout(() => setDealing(false), 480);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+  const n = hand.length;
+  const mid = (n - 1) / 2;
+
   return (
-    <section className={`tray ${collapsed ? 'tray--collapsed' : ''}`} aria-label={tr('Royal decrees (hand)')}>
-      <div className="tray__meta">
-        <button className="tray__toggle" aria-expanded={!collapsed} aria-controls="tray-body" onClick={onToggle} title={tr(collapsed ? 'Show decrees' : 'Hide decrees')}>
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden className="tray__chev">
-            <path d="M3 7.5 L6 4.5 L9 7.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        </button>
-        <span className="tray__title">{tr('Royal Decrees')}</span>
-        <span className={`tray__plays ${playsLeft === 0 ? 'neg' : ''}`}>
-          {playsLeft}{' '}{tr('of')}{' '}{CARD_PLAYS_PER_YEAR}{' '}{tr('decrees left this year')}</span>
-        <span className="tray__count" title={tr('Draw pile')}>{tr('Deck')}{' '}{drawPile.length}
+    <section className={`hand ${open ? 'hand--open' : ''}`} aria-label={tr('Royal decrees (hand)')}>
+      <button
+        className="hand__toggle"
+        aria-expanded={open}
+        aria-controls="hand-fan"
+        aria-label={`${tr('Decrees')} ${playsLeft}/${CARD_PLAYS_PER_YEAR}`}
+        onClick={onToggle}
+        title={`${tr(open ? 'Hide decrees' : 'Show decrees')} · ${tr('Deck')} ${drawPile.length} · ${tr('Discard')} ${discardPile.length}`}
+      >
+        {/* the button face is the bought artwork; only the count is live */}
+        <span className={`hand__count ${playsLeft === 0 ? 'neg' : ''}`}>
+          {playsLeft}/{CARD_PLAYS_PER_YEAR}
         </span>
-        <span className="tray__count" title={tr('Discard pile')}>{tr('Discard')}{' '}{discardPile.length}
-        </span>
-      </div>
+      </button>
 
-      <div className="tray__body" id="tray-body" aria-hidden={collapsed}>
-        <div className="tray__body-inner">
-      <div className="tray__hand">
-        {hand.map((c) => {
-          const def = getCardDefinition(c.definitionId);
-          const basics = checkCardBasics(state, c.instanceId);
-          return (
-            <CardView
-              key={c.instanceId}
-              card={def}
-              selected={c.instanceId === selectedCard}
-              playable={basics.ok}
-              onSelect={() => {
-                setSelectedCard(c.instanceId === selectedCard ? null : c.instanceId);
-                setTargetKingdom(null);
-              }}
-            />
-          );
-        })}
-        {Array.from({ length: empty }, (_, i) => (
-          <div key={`empty-${i}`} className="card card--empty" aria-hidden>
-            <span className="card--empty__mark">♛</span>
-            <span className="card--empty__text">{tr('Empty slot')}</span>
-          </div>
-        ))}
-      </div>
+      {open && (
+        <div className={`hand__fan ${dealing ? 'hand__fan--dealing' : ''}`} id="hand-fan">
+          {hand.map((c, i) => {
+            const def = getCardDefinition(c.definitionId);
+            const basics = checkCardBasics(state, c.instanceId);
+            const d = i - mid;
+            return (
+              <div
+                key={c.instanceId}
+                className={`hand__slot ${hot === i ? 'hand__slot--hot' : ''}`}
+                onPointerMove={() => !dealing && hot !== i && setHot(i)}
+                onPointerLeave={() => setHot((h) => (h === i ? null : h))}
+                style={{
+                  ['--x' as string]: `${d * 72}px`,
+                  ['--y' as string]: `${d * d * 6}px`,
+                  ['--r' as string]: `${d * 4}deg`,
+                  zIndex: i + 1,
+                }}
+              >
+                <CardView
+                  card={def}
+                  selected={c.instanceId === selectedCard}
+                  playable={basics.ok}
+                  blockedReason={basics.ok ? undefined : basics.reason}
+                  onSelect={() => {
+                    setSelectedCard(c.instanceId === selectedCard ? null : c.instanceId);
+                    setTargetKingdom(null);
+                  }}
+                />
+              </div>
+            );
+          })}
+          {n === 0 && <p className="hand__empty">{tr('Empty slot')}</p>}
+          <p className="hand__piles">
+            {tr('Deck')} {drawPile.length} · {tr('Discard')} {discardPile.length}
+            {empty > 0 && <> · {empty} {tr('Empty slot')}</>}
+          </p>
+        </div>
+      )}
 
-      {active && activeDef && (
+      {open && active && activeDef && (
         <div className="decree" role="region" aria-label={tr('Selected decree')}>
           <div className="decree__info">
             <strong className="decree__name">{tr(activeDef.name)}</strong>
@@ -108,7 +144,9 @@ export function CardTray({ state, dispatch, selectedProvinceId, collapsed, onTog
                 ))}
               </span>
             )}
-            {check && !check.ok && <span className="decree__reason">{tr(check.reason)}</span>}
+            {/* card-level reasons (missing resources, requirements) are written on the card itself;
+                only target hints for this play stay here */}
+            {check && !check.ok && activeBasicsOk && <span className="decree__reason">{tr(check.reason)}</span>}
           </div>
           <div className="decree__actions">
             <button
@@ -119,13 +157,15 @@ export function CardTray({ state, dispatch, selectedProvinceId, collapsed, onTog
                 dispatch({ type: 'REDRAW_CARD', instanceId: active.instanceId });
                 setSelectedCard(null);
               }}
-            >{tr('Replace card')}</button>
-            <button className="btn btn--primary btn--small" disabled={!check?.ok} onClick={play}>{tr('Issue decree')}</button>
+            >
+              {tr('Replace card')}
+            </button>
+            <button className="btn btn--primary btn--small" disabled={!check?.ok} onClick={play}>
+              {tr('Issue decree')}
+            </button>
           </div>
         </div>
       )}
-      </div>
-      </div>
     </section>
   );
 }

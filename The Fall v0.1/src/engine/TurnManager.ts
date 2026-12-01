@@ -170,6 +170,11 @@ export function endYear(state: GameState): GameState {
         .map((c) => c.message),
     };
     s = { ...s, lastYearReport: report };
+    {
+      const r = s.kingdoms[s.playerKingdomId]!.resources;
+      const point = { year: s.year, gold: r.gold, food: r.food, legitimacy: r.legitimacy, stability: r.stability, military: r.military };
+      s = { ...s, history: [...(s.history ?? []), point].slice(-24) };
+    }
     s = addChronicle(s, 'turn', `The year ${s.year} begins: ${formatDelta(resourceChange)}.`);
     for (const note of report.notes) s = addChronicle(s, 'turn', note);
   }

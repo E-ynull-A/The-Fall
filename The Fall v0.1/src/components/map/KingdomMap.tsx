@@ -1,11 +1,21 @@
-import { tr } from '../../i18n/i18n';
-import type { KeyboardEvent } from 'react';
-import type { GameState } from '../../types/game';
-import type { ProvinceId } from '../../types/province';
-import { COASTLINE, MAP_HEIGHT, MAP_WIDTH, PROVINCE_LABEL_LAYOUT } from '../../data/provinces/mapLayout';
-import { PROVINCE_TYPES } from '../../data/provinces/provinceTypes';
-import { PROVINCES } from '../../data/provinces/provinces';
-import { MAP_GEOMETRY, polylineToPath } from '../../features/map/mapGeometry';
+import { tr } from "../../i18n/i18n";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import type { GameState } from "../../types/game";
+import type { ProvinceId } from "../../types/province";
+import { PROVINCE_TYPES } from "../../data/provinces/provinceTypes";
+import {
+  PAINTED_MAP,
+  PAINTED_OWNER,
+  PAINTED_PROVINCES,
+  paintedPath,
+} from "../../data/provinces/paintedMap";
 
 interface KingdomMapProps {
   state: GameState;
@@ -17,227 +27,463 @@ interface KingdomMapProps {
   targetIds?: ProvinceId[] | null;
 }
 
-/** Smooth, fully enclosed island silhouette. The coastline now wraps all four sides. */
-function buildLandPath(): string {
-  const pts = COASTLINE;
-  if (pts.length < 4) return '';
-  const last = pts[pts.length - 1]!;
-  const first = pts[0]!;
-  const startX = (last[0] + first[0]) / 2;
-  const startY = (last[1] + first[1]) / 2;
-  let d = `M${startX} ${startY}`;
-  for (let i = 0; i < pts.length; i++) {
-    const [x, y] = pts[i]!;
-    const [nx, ny] = pts[(i + 1) % pts.length]!;
-    d += ` Q${x} ${y} ${(x + nx) / 2} ${(y + ny) / 2}`;
-  }
-  return `${d} Z`;
+/** The painting is shown slightly cropped at the bottom (open sea only); the top is kept so no land is cut. */
+const VIEW_TOP = 2;
+const VIEW_H = 996;
+/** Slight horizontal stretch so the map uses more of the wide frame. Overlays share the same transform. */
+const STRETCH_X = 1.08;
+
+/** Zoom limits (1 = whole map). */
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 2;
+
+interface View {
+  zoom: number;
+  /** Centre of the visible area, in map units. */
+  cx: number;
+  cy: number;
 }
 
-const LAND_PATH = buildLandPath();
-const INITIAL_OWNER_BY_PROVINCE = Object.fromEntries(PROVINCES.map((p) => [p.id, p.ownerId])) as Record<ProvinceId, string>;
+/** Pre-rendered base layer (painting + feathered edge + side mist), in map units. */
+const BASE_SRC = "/map/realm-base.webp";
+const BASE = { x: -600, y: -200, w: 2736, h: 1424 };
+
+const PATHS = Object.fromEntries(
+  Object.entries(PAINTED_PROVINCES).map(([id, p]) => [
+    id,
+    paintedPath(p.points),
+  ]),
+) as Record<ProvinceId, string>;
 
 /**
- * Interactive atlas. Every province is its own SVG shape bound to a Province entity.
- * Rendering only: ownership, claims and neighbors are read from GameState.
+ * Interactive atlas over the painted realm map. The artwork is shown as-is; each
+ * province is a transparent SVG shape on top of its painted area that handles
+ * hover, selection and targeting. Rendering only: ownership, claims and
+ * neighbors are read from GameState.
  */
-export function KingdomMap({ state, selectedId, onSelect, hoveredId, onHover, targetIds = null }: KingdomMapProps) {
+export function KingdomMap({
+  state,
+  selectedId,
+  onSelect,
+  hoveredId,
+  onHover,
+  targetIds = null,
+}: KingdomMapProps) {
+  const { width: W } = PAINTED_MAP;
   const targets = targetIds ? new Set(targetIds) : null;
-  const { shapes, borders } = MAP_GEOMETRY;
-  const provinces = Object.values(state.provinces);
+  const provinces = Object.values(state.provinces).filter((p) => PATHS[p.id]);
   const selected = selectedId ? state.provinces[selectedId] : undefined;
   const neighborIds = new Set(targetIds ? [] : (selected?.neighbors ?? []));
 
+  // ── Zoom and pan ──
+  const baseW = W * STRETCH_X;
+  const home: View = { zoom: 1, cx: baseW / 2, cy: VIEW_TOP + VIEW_H / 2 };
+  const [view, setView] = useState<View>(home);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const hoverRef = useRef<SVGSVGElement>(null);
+  /** The view being shown right now (ahead of React state while dragging). */
+  const live = useRef<View>(view);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+
+  // Track the map element's size (the pan/zoom transform is computed in screen pixels).
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const ro = new ResizeObserver(() => setBox({ w: svg.clientWidth, h: svg.clientHeight }));
+    ro.observe(svg);
+    return () => ro.disconnect();
+  }, []);
+
+  /** Map units per screen pixel at zoom 1 (the painting is fitted with "meet"). */
+  const unitsPerPx = () => {
+    const w = box.w || 1;
+    const h = box.h || 1;
+    return Math.max(baseW / w, VIEW_H / h);
+  };
+  /**
+   * Pan and zoom are a CSS transform on the two map layers, so moving the map never
+   * re-renders or re-filters the SVG; the browser only moves the already-painted image.
+   */
+  const transformFor = (v: View) => {
+    const s = unitsPerPx();
+    const ox = (box.w - baseW / s) / 2;
+    const oy = (box.h - VIEW_H / s) / 2;
+    const px = ox + v.cx / s;
+    const py = oy + (v.cy - VIEW_TOP) / s;
+    const tx = box.w / 2 - v.zoom * px;
+    const ty = box.h / 2 - v.zoom * py;
+    return `translate(${tx}px, ${ty}px) scale(${v.zoom})`;
+  };
+  const applyTransform = (v: View) => {
+    const t = transformFor(v);
+    if (svgRef.current) svgRef.current.style.transform = t;
+    if (hoverRef.current) hoverRef.current.style.transform = t;
+  };
+  // Keep the DOM in step with the committed view (wheel zoom, reset, resize). Only when
+  // the view or the size changes, never mid-drag (other re-renders must not snap it back).
+  useEffect(() => {
+    if (drag.current?.moved) return;
+    live.current = view;
+    applyTransform(view);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, box]);
+  useEffect(() => {
+    svgRef.current?.classList.toggle("atlas-map--zoomed", view.zoom > 1);
+  });
+  const clampView = (v: View): View => {
+    const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, v.zoom));
+    const hw = baseW / zoom / 2;
+    const hh = VIEW_H / zoom / 2;
+    return {
+      zoom,
+      cx: Math.min(baseW - hw, Math.max(hw, v.cx)),
+      cy: Math.min(VIEW_TOP + VIEW_H - hh, Math.max(VIEW_TOP + hh, v.cy)),
+    };
+  };
+  /** Client pixels to map units. */
+  const toMap = (clientX: number, clientY: number) => {
+    const svg = svgRef.current;
+    const m = svg?.getScreenCTM();
+    if (!svg || !m) return null;
+    const pt = new DOMPoint(clientX, clientY).matrixTransform(m.inverse());
+    return { x: pt.x, y: pt.y };
+  };
+
+  // Mouse wheel zooms towards the pointer (non-passive so the page does not scroll).
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const at = toMap(e.clientX, e.clientY);
+      if (!at) return;
+      setView(() => {
+        const v = live.current;
+        const zoom = Math.min(
+          MAX_ZOOM,
+          Math.max(MIN_ZOOM, v.zoom * Math.exp(-e.deltaY * 0.0015)),
+        );
+        const k = v.zoom / zoom;
+        // keep the point under the pointer still
+        return clampView({
+          zoom,
+          cx: at.x + (v.cx - at.x) * k,
+          cy: at.y + (v.cy - at.y) * k,
+        });
+      });
+    };
+    svg.addEventListener("wheel", onWheel, { passive: false });
+    return () => svg.removeEventListener("wheel", onWheel);
+  });
+
+  // Drag to pan when zoomed in. A drag never counts as a click.
+  const drag = useRef<{
+    x: number;
+    y: number;
+    cx: number;
+    cy: number;
+    moved: boolean;
+  } | null>(null);
+  const dragged = useRef(false);
+  const onPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0 || live.current.zoom <= 1) return;
+    drag.current = {
+      x: e.clientX,
+      y: e.clientY,
+      cx: live.current.cx,
+      cy: live.current.cy,
+      moved: false,
+    };
+    dragged.current = false;
+  };
+  const onPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
+    const d = drag.current;
+    const svg = svgRef.current;
+    if (!d || !svg) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.moved && Math.hypot(dx, dy) < 5) return;
+    if (!d.moved) {
+      d.moved = true;
+      svg.setPointerCapture(e.pointerId);
+      svg.classList.add("atlas-map--panning");
+      hoverRef.current?.classList.add("atlas-map--panning");
+      onHover(null);
+    }
+    // pixels → map units at the current scale; the transform is written straight to the
+    // DOM once per frame, React state is updated when the drag ends
+    const scale = unitsPerPx() / live.current.zoom;
+    live.current = clampView({
+      zoom: live.current.zoom,
+      cx: d.cx - dx * scale,
+      cy: d.cy - dy * scale,
+    });
+    if (!frame.current) {
+      frame.current = requestAnimationFrame(() => {
+        frame.current = 0;
+        applyTransform(live.current);
+      });
+    }
+  };
+  const frame = useRef(0);
+  const onPointerUp = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (drag.current?.moved) {
+      dragged.current = true;
+      svgRef.current?.releasePointerCapture(e.pointerId);
+      svgRef.current?.classList.remove("atlas-map--panning");
+      hoverRef.current?.classList.remove("atlas-map--panning");
+      cancelAnimationFrame(frame.current);
+      frame.current = 0;
+      setView(live.current);
+    }
+    drag.current = null;
+  };
+
   const handleKey = (e: KeyboardEvent, id: ProvinceId) => {
-    if (e.key === 'Enter' || e.key === ' ') {
+    if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onSelect(id === selectedId ? null : id);
     }
   };
 
-  return (
-    <svg
-      className="atlas-map"
-      viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
-      preserveAspectRatio="xMidYMid meet"
-      role="group"
-      aria-label={tr('Map of the known realms')}
-    >
-      <defs>
-        <linearGradient id="sea-gradient" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#c1c2aa" />
-          <stop offset="0.48" stopColor="#aeb59f" />
-          <stop offset="1" stopColor="#929f91" />
-        </linearGradient>
-        <linearGradient id="parchment-gradient" x1="0" y1="0" x2="0.9" y2="1">
-          <stop offset="0" stopColor="#f0e5c8" />
-          <stop offset="0.52" stopColor="#e5d4ad" />
-          <stop offset="1" stopColor="#d8c49a" />
-        </linearGradient>
-        <pattern id="atlas-contours" width="118" height="92" patternUnits="userSpaceOnUse">
-          <path d="M-16 25 C8 7 28 7 48 23 S88 42 132 16" className="contour-line" />
-          <path d="M-18 34 C8 16 30 17 49 32 S88 52 132 26" className="contour-line contour-line--inner" />
-          <path d="M-14 70 C10 52 35 51 58 66 S98 83 130 61" className="contour-line contour-line--inner" />
-        </pattern>
-        <clipPath id="land-clip">
-          <path d={LAND_PATH} />
-        </clipPath>
-        <pattern id="sea-waves" width="44" height="22" patternUnits="userSpaceOnUse">
-          <path d="M4 14 q5 -5 10 0 t10 0" className="sea__wave" />
-          <path d="M26 4 q4 -4 8 0" className="sea__wave sea__wave--faint" />
-        </pattern>
-        <pattern id="claim-hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <line x1="0" y1="0" x2="0" y2="14" className="claim-hatch__line" />
-        </pattern>
-        <filter id="paper-grain" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
-          <feColorMatrix
-            in="noise"
-            type="matrix"
-            values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0.09 0"
+  // The painted map and its overlays only change with the game state, the selection or
+  // the view. Hovering redraws just the light outline layer on top, so the outline
+  // keeps up with the pointer.
+  const mainSvg = useMemo(
+    () => (
+      <svg
+        ref={svgRef}
+        className="atlas-map atlas-map--painted"
+        viewBox={`0 ${VIEW_TOP} ${baseW} ${VIEW_H}`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onClickCapture={(e) => {
+          // the click that ends a drag must not select or clear anything
+          if (dragged.current) {
+            dragged.current = false;
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        }}
+        preserveAspectRatio="xMidYMid meet"
+        role="group"
+        aria-label={tr("Map of the known realms")}
+        // Any click that does not land on a province (sea, margins, empty frame) clears the selection.
+        onClick={() => onSelect(null)}
+      >
+        <defs>
+          <pattern
+            id="claim-hatch"
+            width="12"
+            height="12"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <line x1="0" y1="0" x2="0" y2="12" className="claim-hatch__line" />
+          </pattern>
+        </defs>
+
+        <g transform={`scale(${STRETCH_X} 1)`}>
+          {/* The painted map with its feathered edges and the mist beside it, pre-rendered into
+          one image (public/map/realm-base.webp) so drawing and panning the map needs no
+          SVG filters or masks. Clicking outside the provinces clears the selection. */}
+          <image
+            href={BASE_SRC}
+            x={BASE.x}
+            y={BASE.y}
+            width={BASE.w}
+            height={BASE.h}
+            preserveAspectRatio="none"
+            onClick={() => onSelect(null)}
           />
-        </filter>
-        {/* Terrain textures, one per province type (subtle) */}
-        <pattern id="terrain-fertile_lands" width="54" height="42" patternUnits="userSpaceOnUse" patternTransform="rotate(-7)">
-          <path d="M-4 12 C12 7 28 8 58 12 M-4 22 C14 17 34 18 58 22 M-4 32 C14 27 34 28 58 32" className="terrain-line" />
-          <path d="M9 12 v-5 M24 22 v-6 M42 32 v-5" className="terrain-line terrain-line--faint" />
-        </pattern>
-        <pattern id="terrain-mountain_pass" width="72" height="58" patternUnits="userSpaceOnUse">
-          <path d="M4 47 L22 17 L40 47 M30 47 L48 25 L67 47" className="terrain-line" />
-          <path d="M16 27 L22 17 L29 29 M42 33 L48 25 L54 34" className="terrain-line terrain-line--faint" />
-          <path d="M0 51 H72" className="terrain-line terrain-line--faint" />
-        </pattern>
-        <pattern id="terrain-coastal_port" width="58" height="42" patternUnits="userSpaceOnUse">
-          <path d="M-4 12 q14 -9 28 0 t28 0 M-4 29 q14 -9 28 0 t28 0" className="terrain-line" />
-          <path d="M13 20 h13 M39 37 h12" className="terrain-line terrain-line--faint" />
-        </pattern>
-        <pattern id="terrain-mining_region" width="62" height="52" patternUnits="userSpaceOnUse">
-          <path d="M8 37 L23 13 L38 37 Z M23 13 L29 23 L35 19" className="terrain-line" />
-          <path d="M16 37 L23 25 L30 37" className="terrain-line terrain-line--faint" />
-          <circle cx="23" cy="31" r="1.5" className="terrain-dot" />
-        </pattern>
-        <pattern id="terrain-city" width="58" height="48" patternUnits="userSpaceOnUse">
-          <path d="M8 38 V21 H19 V38 M23 38 V12 H38 V38 M42 38 V25 H51 V38" className="terrain-line" />
-          <path d="M8 21 L13.5 16 L19 21 M23 12 L30.5 6 L38 12" className="terrain-line terrain-line--faint" />
-          <path d="M13 27 V32 M29 19 V25 M34 19 V25 M45 30 V34" className="terrain-line terrain-line--faint" />
-        </pattern>
-        <pattern id="terrain-castle" width="66" height="54" patternUnits="userSpaceOnUse">
-          <path d="M12 42 V21 H19 V27 H26 V21 H33 V27 H40 V21 H47 V42 Z" className="terrain-line" />
-          <path d="M19 21 V14 H26 V21 M33 21 V12 H40 V21" className="terrain-line terrain-line--faint" />
-          <path d="M26 42 V32 C26 26 33 26 33 32 V42" className="terrain-line terrain-line--faint" />
-        </pattern>
-        <radialGradient id="vignette" cx="50%" cy="50%" r="75%">
-          <stop offset="60%" stopColor="#5a4430" stopOpacity="0" />
-          <stop offset="100%" stopColor="#5a4430" stopOpacity="0.45" />
-        </radialGradient>
-      </defs>
 
-      {/* Supplied D-map artwork. Vector layers above it keep each province interactive. */}
-      <rect width={MAP_WIDTH} height={MAP_HEIGHT} className="sea" onClick={() => onSelect(null)} />
-      <image
-        className="map-artwork"
-        href="/assets/river-delta-d.webp"
-        x="0"
-        y="0"
-        width={MAP_WIDTH}
-        height={MAP_HEIGHT}
-        preserveAspectRatio="none"
-        pointerEvents="none"
-      />
-
-      {/* Land and provinces */}
-      <g clipPath="url(#land-clip)">
-        {provinces.map((p) => {
-          const shape = shapes[p.id];
-          const owner = state.kingdoms[p.ownerId];
-          if (!shape || !owner) return null;
-          const isSelected = p.id === selectedId;
-          const ownerChanged = owner.id !== INITIAL_OWNER_BY_PROVINCE[p.id];
-          const classes = [
-            'prov',
-            isSelected && 'prov--selected',
-            neighborIds.has(p.id) && 'prov--neighbor',
-            owner.isPlayer && 'prov--player',
-            ownerChanged && 'prov--owner-changed',
-            targets && (targets.has(p.id) ? 'prov--target' : 'prov--dim'),
-          ]
-            .filter(Boolean)
-            .join(' ');
-          return (
+          {/* Ownership on every province: a light wash in the owner's colour. Conquered land
+          (held by someone other than the realm it is painted in) gets a stronger wash. */}
+          {provinces.map((p) => (
             <path
-              key={p.id}
-              d={shape.path}
-              className={classes}
-              style={{ ['--realm' as string]: owner.color }}
-              tabIndex={0}
-              role="button"
-              aria-pressed={isSelected}
-              aria-label={`${tr(p.name)}, ${tr(PROVINCE_TYPES[p.type].label)}, held by ${tr(owner.name)}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelect(isSelected ? null : p.id);
+              key={`owner-${p.id}`}
+              d={PATHS[p.id]}
+              className={`pmap-owner__wash ${p.ownerId !== PAINTED_OWNER[p.id] ? "pmap-owner__wash--conquered" : ""}`}
+              style={{
+                ["--realm" as string]: state.kingdoms[p.ownerId]?.color,
               }}
-              onKeyDown={(e) => handleKey(e, p.id)}
-              onMouseMove={(e) => onHover(p.id, e.clientX, e.clientY)}
-              onMouseLeave={() => onHover(null)}
-              onFocus={(e) => {
-                const r = (e.target as SVGPathElement).getBoundingClientRect();
-                onHover(p.id, r.left + r.width / 2, r.top + r.height / 2);
-              }}
-              onBlur={() => onHover(null)}
+              pointerEvents="none"
             />
-          );
-        })}
-
-        {/* Ancestral claims: lands that were Ardenhal's but are held by others */}
-        {provinces
-          .filter((p) => p.historicalOwnerId === state.playerKingdomId && p.ownerId !== state.playerKingdomId)
-          .map((p) => (
-            <path key={`claim-${p.id}`} d={shapes[p.id]?.path} fill="url(#claim-hatch)" pointerEvents="none" />
           ))}
 
-        {/* Hover outline */}
-        {hoveredId && hoveredId !== selectedId && shapes[hoveredId] && (
-          <path d={shapes[hoveredId]?.path} className="prov-hover" pointerEvents="none" />
-        )}
-
-        {/* Selection outline on top */}
-        {selected && shapes[selected.id] && (
-          <path d={shapes[selected.id]?.path} className="prov-outline" pointerEvents="none" />
-        )}
-      </g>
-
-      {/* Localized labels are redrawn on top of the artwork's retouched name plaques. */}
-      {provinces.map((p) => {
-        const label = PROVINCE_LABEL_LAYOUT[p.id];
-        if (!label) return null;
-        const { x, y, width } = label;
-        const name = tr(p.name);
-        return (
-          <g
-            key={`label-${p.id}`}
-            className={`prov-label ${p.id === selectedId ? 'prov-label--selected' : ''}`}
-            pointerEvents="none"
-          >
-            <rect
-              className="prov-label__plaque"
-              x={x - width / 2}
-              y={y - 13}
-              width={width}
-              height="26"
-              rx="7"
+          {/* Borders: one line on each shared edge (neighbouring outlines lie on top of each other),
+          over a soft wide stroke that gives the glow without a filter. */}
+          {provinces.map((p) => (
+            <path
+              key={`glow-${p.id}`}
+              d={PATHS[p.id]}
+              className="pmap-owner__glow"
+              style={{
+                ["--realm" as string]: state.kingdoms[p.ownerId]?.color,
+              }}
+              pointerEvents="none"
             />
-            <text x={x} y={y + 5} className="prov-label__name">{name}</text>
-            {state.sieges.some((s) => s.provinceId === p.id) && (
-              <g className="siege-marker" transform={`translate(${x + width / 2 + 9} ${y - 14})`}>
-                <title>{tr('Under siege')}</title>
-                <circle r="10" />
-                <path d="M-5 -5 L5 5 M5 -5 L-5 5" />
+          ))}
+          {provinces.map((p) => (
+            <path
+              key={`band-${p.id}`}
+              d={PATHS[p.id]}
+              className="pmap-owner__band"
+              style={{
+                ["--realm" as string]: state.kingdoms[p.ownerId]?.color,
+              }}
+              pointerEvents="none"
+            />
+          ))}
+
+          {/* Ancestral claims: lands that were Ardenhal's but are held by others */}
+          {provinces
+            .filter(
+              (p) =>
+                p.historicalOwnerId === state.playerKingdomId &&
+                p.ownerId !== state.playerKingdomId,
+            )
+            .map((p) => (
+              <path
+                key={`claim-${p.id}`}
+                d={PATHS[p.id]}
+                fill="url(#claim-hatch)"
+                pointerEvents="none"
+              />
+            ))}
+
+          {/* Interactive province shapes */}
+          {provinces.map((p) => {
+            const owner = state.kingdoms[p.ownerId];
+            if (!owner) return null;
+            const isSelected = p.id === selectedId;
+            const classes = [
+              "pmap-prov",
+              isSelected && "pmap-prov--selected",
+              neighborIds.has(p.id) && "pmap-prov--neighbor",
+              targets &&
+                (targets.has(p.id) ? "pmap-prov--target" : "pmap-prov--dim"),
+            ]
+              .filter(Boolean)
+              .join(" ");
+            return (
+              <path
+                key={p.id}
+                d={PATHS[p.id]}
+                className={classes}
+                tabIndex={0}
+                role="button"
+                aria-pressed={isSelected}
+                aria-label={`${tr(p.name)}, ${tr(PROVINCE_TYPES[p.type].label)}, held by ${tr(owner.name)}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelect(isSelected ? null : p.id);
+                }}
+                onKeyDown={(e) => handleKey(e, p.id)}
+                onMouseMove={(e) => onHover(p.id, e.clientX, e.clientY)}
+                onMouseLeave={() => onHover(null)}
+                onFocus={(e) => {
+                  const r = (
+                    e.target as SVGPathElement
+                  ).getBoundingClientRect();
+                  onHover(p.id, r.left + r.width / 2, r.top + r.height / 2);
+                }}
+                onBlur={() => onHover(null)}
+              />
+            );
+          })}
+
+          {/* Selection outline on top */}
+          {selected && PATHS[selected.id] && (
+            <>
+              <path
+                d={PATHS[selected.id]}
+                className="pmap-outline__glow"
+                pointerEvents="none"
+              />
+              <path
+                d={PATHS[selected.id]}
+                className="pmap-outline"
+                pointerEvents="none"
+              />
+            </>
+          )}
+
+          {/* Realm shield beside each painted name plate */}
+          {provinces.map((p) => {
+            const at = PAINTED_PROVINCES[p.id]?.label;
+            const owner = state.kingdoms[p.ownerId];
+            if (!at || !owner) return null;
+            const x = at[0] - (p.name.length * 7.6 + 4) - 17;
+            return (
+              <g
+                key={`shield-${p.id}`}
+                className="pmap-shield"
+                transform={`translate(${x} ${at[1]})`}
+                style={{ ["--realm" as string]: owner.color }}
+                pointerEvents="none"
+              >
+                <title>{tr(owner.name)}</title>
+                <path d="M-12 -15h24v12c0 8-5.5 13-12 16-6.5-3-12-8-12-16z" />
+                <text y="3">{owner.shortName.charAt(0)}</text>
               </g>
-            )}
+            );
+          })}
+
+          {/* Sieges */}
+          {state.sieges.map((s) => {
+            const at = PAINTED_PROVINCES[s.provinceId]?.label;
+            if (!at) return null;
+            return (
+              <g
+                key={s.id}
+                className="siege-marker pmap-siege"
+                transform={`translate(${at[0]} ${at[1] - 46})`}
+                pointerEvents="none"
+              >
+                <title>{tr("Under siege")}</title>
+                <circle r="15" />
+                <path d="M-7 -7 L7 7 M7 -7 L-7 7" />
+              </g>
+            );
+          })}
+        </g>
+      </svg>
+    ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [state, selectedId, targetIds, onSelect, onHover],
+  );
+  const hoverPath =
+    hoveredId && hoveredId !== selectedId ? PATHS[hoveredId] : undefined;
+
+  return (
+    <>
+      {mainSvg}
+      <svg
+        ref={hoverRef}
+        className="atlas-map__hover"
+        viewBox={`0 ${VIEW_TOP} ${baseW} ${VIEW_H}`}
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden
+      >
+        {hoverPath && (
+          <g transform={`scale(${STRETCH_X} 1)`}>
+            <path d={hoverPath} className="pmap-hover" />
           </g>
-        );
-      })}
-    </svg>
+        )}
+      </svg>
+      {view.zoom > 1.01 && (
+        <button
+          type="button"
+          className="atlas-zoom-reset"
+          onClick={() => setView(home)}
+          title={tr("Show the whole map")}
+        >
+          ⤢ {Math.round(view.zoom * 100)}%
+        </button>
+      )}
+    </>
   );
 }

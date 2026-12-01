@@ -42,31 +42,7 @@ export function NavRail({ nav, dispatchNav, badges }: Props) {
 
   return (
     <nav className={`navrail ${expanded ? 'navrail--expanded' : ''}`} aria-label={tr('Main navigation')}>
-      <div className="navrail__top">
-        <button
-          className="navrail__menu"
-          aria-label={tr('Main menu')}
-          aria-expanded={expanded}
-          aria-controls="nav-panel"
-          data-tip={tr('Main menu')}
-          onClick={() => {
-            dismissHint();
-            dispatchNav({ type: 'TOGGLE_MAIN' });
-          }}
-        >
-          <NavIcon id="menu" />
-          <span className="navrail__label navrail__label--menu">{tr('Main menu')}</span>
-        </button>
-        {hint && (
-          <div className="navhint" role="status">
-            <span>{tr('Open the main navigation here.')}</span>
-            <button className="navhint__close" onClick={dismissHint} aria-label={tr('Close')}>
-              ×
-            </button>
-          </div>
-        )}
-      </div>
-
+      <div className="navrail__banner" aria-hidden />
       <ul className="navrail__list">
         {NAV_SECTIONS.map((s) => {
           const active = expanded && nav.activeSection === s.id;
@@ -80,25 +56,23 @@ export function NavRail({ nav, dispatchNav, badges }: Props) {
                 data-tip={`${tr(s.label)} — ${tr(s.hint)}`}
                 onClick={() => dispatchNav({ type: 'OPEN_SECTION', id: s.id, toggle: true })}
               >
-                <NavIcon id={s.id} />
-                <span className="navrail__label">{tr(s.label)}</span>
-                {badge && <span className={`navrail__badge navrail__badge--${badge.tone}`}>{badge.text}</span>}
+                <img className="navrail__ico" src={`/ui/nav-ico-${s.id}.png`} alt="" aria-hidden />
+                {badge && (
+                  <span className={`navrail__dot navrail__dot--${badge.tone}`} aria-label={badge.text} title={badge.text} />
+                )}
               </button>
             </li>
           );
         })}
       </ul>
 
-      <div className="navrail__bottom">
+      <div className="navrail__foot">
         <button
-          className="navrail__item"
+          className="navrail__emblem"
           aria-label={tr('Map focus')}
           data-tip={tr('Map focus — hide navigation')}
           onClick={() => dispatchNav({ type: 'SET_MODE', mode: 'mapFocus' })}
-        >
-          <NavIcon id="focus" />
-          <span className="navrail__label">{tr('Map focus')}</span>
-        </button>
+        />
       </div>
     </nav>
   );

@@ -3,6 +3,7 @@ import type { GameState } from '../../types/game';
 import { RESOURCE_KEYS } from '../../engine/ResourceManager';
 import { getPlayerKingdom } from '../../engine/selectors';
 import { ResourceStat } from '../resources/ResourceStat';
+import { computeEconomy } from '../../engine/EconomyManager';
 
 const FLEUR_PATH =
   'M12 1.5c-1.3 2.1-2 3.8-2 5.5 0 1.7.8 3.1 2 4 1.2-.9 2-2.3 2-4 0-1.7-.7-3.4-2-5.5zM10.6 11.4C9.6 9.1 7.5 8 5.4 8.4 3.5 8.8 2.6 10.7 3.5 12.2c.6 1.1 2 1.3 2.8.5-.6-.2-1-.8-.8-1.5.3-.8 1.6-1.1 2.7-.6 1 .5 1.8 1.5 2.2 2.4zM13.4 11.4c1-2.3 3.1-3.4 5.2-3 1.9.4 2.8 2.3 1.9 3.8-.6 1.1-2 1.3-2.8.5.6-.2 1-.8.8-1.5-.3-.8-1.6-1.1-2.7-.6-1 .5-1.8 1.5-2.2 2.4zM7.8 13.2h8.4v1.7H7.8zM10.9 14.9h2.2l.6 4.3c.2 1.4 1 2.3 2.1 2.8H8.2c1.1-.5 1.9-1.4 2.1-2.8z';
@@ -15,66 +16,51 @@ function Fleur({ className }: { className?: string }) {
   );
 }
 
-/** Compact royal standard: a crowned golden lion on an aged-burgundy field. */
+/** Heraldic banner hung from a bronze rod: crimson field, gold border, crown over a lion rampant. */
 function HeraldicBanner() {
+  const gold = '#e2c27a';
+  const ink = '#6e4a18';
   return (
-    <svg className="hdr-banner" viewBox="0 0 52 72" aria-hidden>
+    <svg className="hdr-banner" viewBox="0 0 46 68" aria-hidden>
       <defs>
         <linearGradient id="hdr-rod" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f4dfa5" />
-          <stop offset="0.48" stopColor="#c49a4c" />
-          <stop offset="1" stopColor="#76501f" />
+          <stop offset="0" stopColor="#f0d58e" />
+          <stop offset="0.5" stopColor="#b8893c" />
+          <stop offset="1" stopColor="#6e4a1c" />
         </linearGradient>
         <linearGradient id="hdr-field" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#8d3430" />
-          <stop offset="0.52" stopColor="#682323" />
-          <stop offset="1" stopColor="#3d1517" />
+          <stop offset="0" stopColor="#8e2e2b" />
+          <stop offset="0.55" stopColor="#6c2020" />
+          <stop offset="1" stopColor="#4a1414" />
         </linearGradient>
-        <linearGradient id="hdr-lion" x1="0" y1="0" x2="0.8" y2="1">
-          <stop offset="0" stopColor="#f4dda0" />
-          <stop offset="0.55" stopColor="#d4ad61" />
-          <stop offset="1" stopColor="#9c6b2c" />
-        </linearGradient>
-        <filter id="hdr-banner-shadow" x="-30%" y="-20%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="1.2" />
-        </filter>
       </defs>
-      {/* soft cast shadow */}
-      <path d="M8 10h36v44L26 69 8 54z" fill="#000" opacity=".42" filter="url(#hdr-banner-shadow)" />
-      {/* banner pole and finials */}
-      <rect x="5" y="4" width="42" height="4" rx="2" fill="url(#hdr-rod)" stroke="#4d3518" strokeWidth=".7" />
-      <path d="M4 6l-2-2v4zM48 6l2-2v4z" fill="url(#hdr-rod)" stroke="#76501f" strokeWidth=".5" />
-      <circle cx="5" cy="6" r="2.1" fill="url(#hdr-rod)" stroke="#5a3b18" strokeWidth=".6" />
-      <circle cx="47" cy="6" r="2.1" fill="url(#hdr-rod)" stroke="#5a3b18" strokeWidth=".6" />
-      {/* cloth and double engraved border */}
-      <path d="M9 9h34v43L26 68 9 52z" fill="url(#hdr-field)" stroke="#d8b76e" strokeWidth="1.5" />
-      <path d="M11.5 11.5h29v39.4L26 64.8 11.5 50.8z" fill="none" stroke="#e1c47e" strokeWidth=".55" opacity=".85" />
-      <path d="M14 14h24v35.5L26 60.8 14 49.5z" fill="none" stroke="#b88943" strokeWidth=".45" opacity=".55" />
+      {/* banner */}
+      <path d="M8 7h30v44L23 65 8 51z" fill="url(#hdr-field)" stroke="#d6b162" strokeWidth="1.6" />
+      <path d="M10.4 9h25.2v41L23 62 10.4 50z" fill="none" stroke="#c9a24a" strokeWidth="0.5" opacity="0.8" />
+      {/* rod with finials and rings */}
+      <rect x="3" y="3" width="40" height="4" rx="2" fill="url(#hdr-rod)" stroke="#4a3010" strokeWidth="0.4" />
+      <circle cx="2.6" cy="5" r="2.4" fill="url(#hdr-rod)" stroke="#4a3010" strokeWidth="0.4" />
+      <circle cx="43.4" cy="5" r="2.4" fill="url(#hdr-rod)" stroke="#4a3010" strokeWidth="0.4" />
+      <rect x="13" y="2.4" width="1.8" height="5.2" rx="0.6" fill="#8a6428" />
+      <rect x="31.2" y="2.4" width="1.8" height="5.2" rx="0.6" fill="#8a6428" />
       {/* crown */}
-      <g fill="url(#hdr-lion)" stroke="#67451d" strokeWidth=".55" strokeLinejoin="round">
-        <path d="M18 20l-1.2-5.4 4.1 2.7 2.7-4.2 2.7 4.2 4.1-2.7-1.2 5.4z" />
-        <path d="M18.3 20.5h11.4l-.8 2.3H19.1z" />
-        <circle cx="17" cy="14.4" r="1" /><circle cx="26" cy="11.7" r="1" /><circle cx="35" cy="14.4" r="1" />
+      <g fill={gold} stroke={ink} strokeWidth="0.4">
+        <path d="M16.5 19.5l-.8-5.2 3 2.4 2.1-3.6h4.4l2.1 3.6 3-2.4-.8 5.2z" />
+        <rect x="16.3" y="19.6" width="13.4" height="1.8" rx="0.4" />
+        <circle cx="23" cy="11.6" r="1.1" />
       </g>
-      {/* heraldic rampant lion */}
-      <g fill="none" stroke="url(#hdr-lion)" strokeLinecap="round" strokeLinejoin="round">
-        {/* raised tail */}
-        <path d="M29 43c7-2 9-8 6-12-1.5-2-.5-4.2 1.8-4.8" strokeWidth="2.1" />
-        <path d="M36.5 26.5l2.2-1.4-1.1 2.8" strokeWidth="1.5" />
-        {/* hind legs */}
-        <path d="M23 43l-5 6-5 1.2M24 45l1.5 6 4.5 2" strokeWidth="2.8" />
-        {/* body */}
-        <path d="M20 30c3-3 8-2 10 2 2 4 1 9-2 12-3 3-8 2-10-1-2-4-1-10 2-13z" fill="url(#hdr-lion)" strokeWidth=".8" />
-        {/* raised forelegs */}
-        <path d="M20 32l-5-5-4-1M22 30l-1-6-4-3" strokeWidth="2.7" />
-        <path d="M11 26l-2-2M17 21l-2-2" strokeWidth="1.2" />
-        {/* head and mane */}
-        <path d="M19 27c-3-2-3-6-1-8l3-2 4 2 1 4-3 4z" fill="url(#hdr-lion)" strokeWidth=".8" />
-        <path d="M18 19l-2-2 3 .2 1.5-2 1.2 2 2.7-.3-1.3 2.5" strokeWidth="1.1" />
-        <path d="M22.5 22l2 1-.5 1.5-2 .3" stroke="#70471e" strokeWidth=".75" />
+      {/* lion rampant */}
+      <g transform="translate(8.3 21.5) scale(0.9)">
+        <path d="M20.5 26C27 25 28.5 18 25.5 13.5c-1.2-1.9.1-4.1 2.3-3.3" fill="none" stroke={gold} strokeWidth="2" strokeLinecap="round" />
+        <path d="M15.5 27l-3 5.5 1.1 4.3-3.4.8" fill="none" stroke={gold} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M19.2 27.5l3 4.9 3.6 1.8" fill="none" stroke={gold} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <ellipse cx="16.6" cy="21.5" rx="4.6" ry="7.4" transform="rotate(-24 16.6 21.5)" fill={gold} stroke={ink} strokeWidth="0.5" />
+        <path d="M14 16.5l-5.4-2.9-3-3.4" fill="none" stroke={gold} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M14.6 19.8l-5.8-.2-3.4-2.2" fill="none" stroke={gold} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M15.6 7.2l1.6 1.8.4-2.2 1.1 2.4 1-1.4.2 2.6 1.4-.6-.9 2.4 1.4.5-1.9 1.4 1 1.2-2.3.3.3 1.5-2-.9-.4 1.6-1.3-1.8-1.3 1.4-.4-2.1z" fill={gold} stroke={ink} strokeWidth="0.4" />
+        <circle cx="13.4" cy="11.6" r="3.5" fill={gold} stroke={ink} strokeWidth="0.5" />
+        <path d="M10.6 10.4l-3.4.6.4 1.6 1.8.2-1.6 1.1 3 .3z" fill={gold} stroke={ink} strokeWidth="0.4" />
       </g>
-      {/* small lower fleur detail */}
-      <path d="M26 55c-1.5-2.3-1.8-3.8 0-5.2 1.8 1.4 1.5 2.9 0 5.2zm-1 0c-2-1.5-3.5-1.5-4.2-.2 1.2 1.5 2.6 1.5 4.2.2zm2 0c2-1.5 3.5-1.5 4.2-.2-1.2 1.5-2.6 1.5-4.2.2z" fill="#d9b66a" opacity=".8" />
     </svg>
   );
 }
@@ -102,10 +88,11 @@ function CornerFiligree({ className }: { className: string }) {
  */
 export function TopBar({ state }: { state: GameState }) {
   const player = getPlayerKingdom(state);
-  const yearOfReign = state.year - state.startYear + 1;
   // Show last year's change only for the year it describes.
   const report = state.lastYearReport?.year === state.year ? state.lastYearReport : null;
-  const reign = tr(state.scenario ? `Scenario · ends after ${state.scenario.lastYear}` : `Year ${yearOfReign} of your reign`);
+  // Same yearly forecast the status panel shows (annual gold / food).
+  const economy = computeEconomy(state, state.playerKingdomId);
+  const forecast: Partial<Record<(typeof RESOURCE_KEYS)[number], number>> = { gold: economy.netGold, food: economy.netFood };
 
   return (
     <header className="topbar hdr">
@@ -134,7 +121,7 @@ export function TopBar({ state }: { state: GameState }) {
       <div className="hdr__resources">
         <div className="topbar__resources">
           {RESOURCE_KEYS.map((key) => (
-            <ResourceStat key={key} resource={key} value={player.resources[key]} change={report?.resourceChange[key]} />
+            <ResourceStat key={key} resource={key} value={player.resources[key]} change={report?.resourceChange[key]} forecast={forecast[key]} />
           ))}
         </div>
       </div>
@@ -142,9 +129,6 @@ export function TopBar({ state }: { state: GameState }) {
       <div className="hdr__chronicle">
         <span className="topbar__year-label">{tr('Anno Domini')}</span>
         <span className="topbar__year-value">{state.year}</span>
-        <span className="hdr__ribbon" title={reign}>
-          {reign}
-        </span>
       </div>
     </header>
   );

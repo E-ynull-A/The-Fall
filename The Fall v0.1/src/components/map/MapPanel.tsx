@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { tr } from '../../i18n/i18n';
 import type { GameState } from '../../types/game';
 import type { ProvinceId } from '../../types/province';
 import { getKingdomList } from '../../engine/selectors';
-import { KingdomMap } from './KingdomMap';
+import { KingdomMap4K } from './KingdomMap4K';
 import { ProvinceTooltip } from './ProvinceTooltip';
 
 interface MapPanelProps {
@@ -13,6 +13,9 @@ interface MapPanelProps {
   /** While an operation awaits a target: the provinces that may be chosen. */
   targetIds?: ProvinceId[] | null;
 }
+
+/** How long the pointer rests on a province before its card opens. */
+const TOOLTIP_DELAY_MS = 500;
 
 interface Hover {
   id: ProvinceId;
@@ -25,22 +28,33 @@ export function MapPanel({ state, selectedId, onSelect, targetIds = null }: MapP
   const frame = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<Hover | null>(null);
 
-  const onHover = (id: ProvinceId | null, clientX?: number, clientY?: number) => {
+  const onHover = useCallback((id: ProvinceId | null, clientX?: number, clientY?: number) => {
     const rect = frame.current?.getBoundingClientRect();
     if (!id || !rect || clientX === undefined || clientY === undefined) {
       setHover(null);
       return;
     }
     setHover({ id, x: clientX - rect.left, y: clientY - rect.top });
-  };
+  }, []);
+
+  // The outline follows the pointer at once; the card waits a moment so it does not
+  // flash up while the pointer is just passing over the map.
+  const hoverId = hover?.id ?? null;
+  const [tipId, setTipId] = useState<ProvinceId | null>(null);
+  useEffect(() => {
+    setTipId(null);
+    if (!hoverId) return;
+    const timer = window.setTimeout(() => setTipId(hoverId), TOOLTIP_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [hoverId]);
 
   const width = frame.current?.clientWidth ?? 0;
   const height = frame.current?.clientHeight ?? 0;
 
   return (
-    <div className="atlas" ref={frame}>
-      <KingdomMap state={state} selectedId={selectedId} onSelect={onSelect} hoveredId={hover?.id ?? null} onHover={onHover} targetIds={targetIds} />
-      {hover && <ProvinceTooltip state={state} provinceId={hover.id} x={hover.x} y={hover.y} flip={hover.x > width - 260} flipY={hover.y > height - 210} />}
+    <div className="atlas" ref={frame} onClick={(e) => e.target === e.currentTarget && onSelect(null)}>
+      <KingdomMap4K state={state} selectedId={selectedId} onSelect={onSelect} hoveredId={hover?.id ?? null} onHover={onHover} targetIds={targetIds} />
+      {hover && tipId === hover.id && <ProvinceTooltip state={state} provinceId={hover.id} x={hover.x} y={hover.y} flip={hover.x > width - 490} flipY={hover.y > height - 220} />}
       <div className="atlas__legend" aria-label={tr('Map legend')}>
         {getKingdomList(state).map((k) => (
           <span key={k.id} className="legend__item">
@@ -54,7 +68,6 @@ export function MapPanel({ state, selectedId, onSelect, targetIds = null }: MapP
           {tr('Ancestral claim')}
         </span>
       </div>
-      {!selectedId && !targetIds && <p className="atlas__hint">{tr('Select a province to inspect it.')}</p>}
     </div>
   );
 }

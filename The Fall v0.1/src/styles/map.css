@@ -203,7 +203,7 @@
   stroke: #5a4430;
   stroke-width: 1.1;
   stroke-dasharray: 4 3;
-  opacity: 0.7;
+  opacity: 0.55;
 }
 
 .border--realm {
@@ -265,7 +265,7 @@
 
 .map-frame--inner {
   stroke-width: 0.8;
-  opacity: 0.7;
+  opacity: 0.55;
 }
 
 /* ── Province panel ───────────────────────────────────── */
@@ -430,4 +430,179 @@
     top: 8px;
     font-size: 0.8rem;
   }
+}
+
+/* ── Painted realm map ────────────────────────────────── */
+.atlas:has(.atlas-map--painted) {
+  /* Matches the painting's sea so the feathered edges blend in without a seam. */
+  background: radial-gradient(ellipse 65% 75% at 50% 50%, #08303f 0%, #062a38 55%, #03202d 100%);
+}
+.atlas-map--painted {
+  filter: none;
+}
+.pmap-prov {
+  fill: rgba(255, 236, 190, 0);
+  stroke: none;
+  cursor: pointer;
+  outline: none;
+}
+.pmap-prov:focus-visible {
+  fill: rgba(255, 236, 190, 0.14);
+}
+.pmap-prov--neighbor {
+  fill: rgba(255, 236, 190, 0.07);
+}
+.pmap-prov--selected,
+.pmap-prov--selected:hover {
+  fill: rgba(255, 228, 150, 0.14);
+}
+.pmap-prov--dim,
+.pmap-prov--dim:hover {
+  fill: rgba(8, 6, 4, 0.5);
+  cursor: not-allowed;
+}
+.pmap-prov--target {
+  fill: rgba(255, 220, 130, 0.12);
+  stroke: rgba(255, 225, 150, 0.9);
+  stroke-width: 3;
+  stroke-dasharray: 10 7;
+  animation: pmap-march 1.2s linear infinite;
+}
+.pmap-prov--target:hover {
+  fill: rgba(255, 220, 130, 0.24);
+}
+@keyframes pmap-march {
+  to {
+    stroke-dashoffset: -17;
+  }
+}
+.pmap-owner__wash {
+  fill: var(--realm);
+  fill-opacity: 0.16;
+}
+.pmap-owner__wash--conquered {
+  fill-opacity: 0.34;
+}
+.pmap-owner__band {
+  fill: none;
+  /* Brighter version of the realm colour so the line reads on the painted map. */
+  stroke: color-mix(in oklab, var(--realm), #fff3d0 55%);
+  stroke-width: 3.5;
+  stroke-opacity: 0.95;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 3px color-mix(in oklab, var(--realm), #fff 40%)) saturate(1.7);
+}
+.pmap-shield path {
+  fill: var(--realm);
+  stroke: #e9cf86;
+  stroke-width: 2;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+.pmap-shield text {
+  font-family: var(--font-brand);
+  font-size: 15px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: #f6e6b8;
+}
+.atlas-map--painted .claim-hatch__line {
+  stroke: #f3d9a0;
+  stroke-width: 2;
+  opacity: 0.35;
+}
+.pmap-hover {
+  fill: rgba(255, 236, 190, 0.1);
+  stroke: rgba(255, 240, 205, 0.85);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.pmap-outline {
+  fill: none;
+  stroke: #f4d27a;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(244, 210, 122, 0.85));
+}
+@media (prefers-reduced-motion: reduce) {
+  .pmap-prov--target {
+    animation: none;
+  }
+}
+.pmap-mist {
+  opacity: 0.55;
+}
+
+/* ── Map zoom ── */
+.atlas-map--zoomed {
+  cursor: grab;
+}
+.atlas-map--panning,
+.atlas-map--panning .pmap-prov {
+  cursor: grabbing;
+}
+.atlas-zoom-reset {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 4;
+  padding: 4px 10px;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 0.9rem;
+  color: #f1e2bd;
+  background: rgba(20, 16, 12, 0.82);
+  border: 1px solid rgba(201, 162, 74, 0.7);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.atlas-zoom-reset:hover {
+  background: rgba(40, 30, 20, 0.92);
+}
+
+/* Hover outline layer: its own composited layer above the map, so hovering never
+   repaints the painting, its filters or the mist. */
+.atlas-map__hover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Pan/zoom is a CSS transform on the map layers (see KingdomMap). While dragging, the
+   painted map is its own compositor layer so moving it costs no repaint. */
+.atlas-map--painted,
+.atlas-map__hover {
+  transform-origin: 0 0;
+}
+.atlas-map--painted.atlas-map--panning {
+  will-change: transform;
+}
+
+/* No CSS filters on map shapes: they made every repaint (and every newly exposed tile
+   while panning) re-run blur passes. Glows are drawn as soft wide strokes instead. */
+.pmap-owner__band {
+  filter: none;
+  stroke-width: 3;
+}
+.pmap-owner__glow {
+  fill: none;
+  stroke: color-mix(in oklab, var(--realm), #fff 35%);
+  stroke-width: 8;
+  stroke-opacity: 0.28;
+  stroke-linejoin: round;
+}
+.pmap-shield path {
+  filter: none;
+  stroke: #e9cf86;
+  paint-order: stroke;
+}
+.pmap-outline {
+  filter: none;
+}
+.pmap-outline__glow {
+  fill: none;
+  stroke: rgba(244, 210, 122, 0.4);
+  stroke-width: 14;
+  stroke-linejoin: round;
 }

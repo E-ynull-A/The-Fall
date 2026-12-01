@@ -1,0 +1,201 @@
+/* ── Province hover card ──────────────────────────────────
+ * Dark panel, thin gold frame with clipped corners: banner + name + type on top,
+ * four key numbers in the middle, development and recruits below.
+ */
+.ptip {
+  --cut: 12px;
+  position: absolute;
+  z-index: 6;
+  width: 450px;
+  padding: 2px;
+  pointer-events: none;
+  transform: translate(18px, 18px);
+  background: linear-gradient(160deg, #f0d48a, #b88c3e 45%, #e6c473);
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.6));
+}
+.ptip--flip { transform: translate(calc(-100% - 18px), 18px); }
+.ptip--up { transform: translate(18px, calc(-100% - 12px)); }
+.ptip--flip.ptip--up { transform: translate(calc(-100% - 18px), calc(-100% - 12px)); }
+
+.ptip__frame {
+  padding: 14px 18px 12px;
+  color: #efe2c2;
+  background:
+    radial-gradient(ellipse at 30% 0%, rgba(255, 220, 160, 0.06), transparent 60%),
+    linear-gradient(180deg, #1d1813, #14110d);
+  clip-path: polygon(calc(var(--cut) - 0.5px) 0, calc(100% - var(--cut) + 0.5px) 0, 100% calc(var(--cut) - 0.5px), 100% calc(100% - var(--cut) + 0.5px), calc(100% - var(--cut) + 0.5px) 100%, calc(var(--cut) - 0.5px) 100%, 0 calc(100% - var(--cut) + 0.5px), 0 calc(var(--cut) - 0.5px));
+}
+
+/* top row */
+.ptip__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.35);
+}
+.ptip__banner {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 52px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
+}
+.ptip__rule {
+  flex: 0 0 1px;
+  align-self: stretch;
+  margin: 2px 0;
+  background: linear-gradient(180deg, transparent, rgba(201, 162, 74, 0.6), transparent);
+}
+.ptip__title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ptip__name {
+  font-family: 'EB Garamond', var(--font-display), serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.05;
+  color: #f4e6c4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ptip__crown {
+  margin-right: 6px;
+  font-size: 0.8em;
+  color: #e2c27a;
+}
+.ptip__realm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-family: 'EB Garamond', serif;
+  font-size: 1.02rem;
+  color: #e6d6b0;
+  white-space: nowrap;
+}
+.ptip__realm em {
+  font-size: 0.9em;
+  color: #b8a47c;
+}
+.ptip__diamond {
+  width: 11px;
+  height: 11px;
+  background: color-mix(in oklab, var(--realm), #fff 18%);
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+.ptip__type {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'EB Garamond', serif;
+  font-size: 1.05rem;
+  color: #efe2c2;
+}
+.ptip__type .type-icon * {
+  stroke: #d9b968 !important;
+  fill: rgba(217, 185, 104, 0.9) !important;
+}
+
+/* middle row: four numbers with thin dividers */
+.ptip__stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.35);
+}
+.ptip__stat,
+.ptip__fact {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.ptip__stat + .ptip__stat {
+  border-left: 1px solid rgba(201, 162, 74, 0.3);
+}
+.ptip__stat svg,
+.ptip__fact svg {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  color: #d9b968;
+}
+.ptip__val {
+  font-family: 'EB Garamond', serif;
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: #f1e4c4;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.ptip__val--bad { color: #ec8f7d; }
+.ptip__val--sm { font-size: 1.15rem; }
+
+/* bottom row: population, area | raw-material tiles */
+.ptip__foot {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 0 2px 4px;
+}
+.ptip__fact { justify-content: flex-start; }
+.ptip__vrule {
+  align-self: stretch;
+  width: 1px;
+  margin-left: auto;
+  background: linear-gradient(180deg, transparent, rgba(201, 162, 74, 0.5), transparent);
+}
+.ptip__mats {
+  display: flex;
+  gap: 6px;
+}
+.ptip__mat {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 36px;
+  background: linear-gradient(180deg, #221b14, #17120d);
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+}
+.ptip__mat svg {
+  width: 27px;
+  height: 27px;
+}
+.ptip__mat--main {
+  background: linear-gradient(180deg, #1d2a33, #121c23);
+  border-color: rgba(214, 180, 100, 0.85);
+}
+.ptip__side {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.ptip__flags {
+  display: flex;
+  gap: 6px;
+}
+.ptip__flag {
+  padding: 2px 8px;
+  font-size: 0.82rem;
+  color: #f0d9a8;
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  background: rgba(201, 162, 74, 0.12);
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0 50%);
+}
+.ptip__flag--danger {
+  color: #f3b3a3;
+  border-color: rgba(196, 72, 58, 0.7);
+  background: rgba(122, 46, 46, 0.35);
+}
+
+@media (max-width: 1000px) {
+  .ptip { display: none; }
+}

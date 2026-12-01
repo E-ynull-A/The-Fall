@@ -1,0 +1,359 @@
+/* ── Kral arxivi (in-game menu) ───────────────────────────
+ * Dark carved panel with a gilt frame, lion banner and crown crest; save rows
+ * with quill/disk icons; language, sound and guide controls; books illustration.
+ */
+.modal.archive {
+  position: relative;
+  width: min(680px, 94vw);
+  max-height: 94vh;
+  padding: 0;
+  overflow: visible;
+  color: #efe2c2;
+  background:
+    radial-gradient(ellipse at 30% 0%, rgba(255, 220, 160, 0.07), transparent 55%),
+    radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, 0.35), transparent 60%),
+    linear-gradient(180deg, #2a1e14, #1a130c);
+  border: 2px solid #c9a24a;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 4px #1a120a,
+    inset 0 0 0 5px rgba(201, 162, 74, 0.45),
+    0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+/* header */
+.archive .modal__header {
+  position: relative;
+  padding: 34px 70px 18px 128px;
+  border: 0;
+  background: none;
+}
+.archive .modal__header::after {
+  content: '';
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  bottom: 0;
+  height: 10px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5z' fill='%23d9b968'/%3E%3C/svg%3E") center / 10px 10px no-repeat,
+    linear-gradient(90deg, transparent, rgba(201, 162, 74, 0.75) 20%, rgba(201, 162, 74, 0.75) 80%, transparent) center / 100% 1px no-repeat;
+}
+.archive__crest {
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  width: 92px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+.archive__banner {
+  position: absolute;
+  left: 30px;
+  top: 4px;
+  width: 64px;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+.archive .modal__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.3rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f0d48a;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.7);
+}
+.archive .modal__subtitle {
+  margin: 4px 0 0;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: #e8d9b4;
+}
+.archive .modal__close {
+  position: absolute;
+  top: 26px;
+  right: 26px;
+  width: 38px;
+  height: 38px;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #f0e2c0;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(240, 226, 192, 0.55);
+  border-radius: 4px;
+}
+.archive .modal__close:hover {
+  border-color: #f0d48a;
+  color: #f0d48a;
+}
+
+/* body */
+.archive .modal__body {
+  padding: 22px 30px 8px;
+  overflow: visible;
+}
+.archive .slots {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.archive .slot {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 72px;
+  padding: 10px 14px 10px 22px;
+  background: linear-gradient(180deg, rgba(255, 230, 180, 0.03), rgba(0, 0, 0, 0.2));
+  border: 1px solid rgba(201, 162, 74, 0.45);
+  border-radius: 6px;
+}
+.archive .slot--auto {
+  background: linear-gradient(180deg, rgba(150, 110, 50, 0.32), rgba(90, 62, 26, 0.28));
+  border-color: rgba(214, 178, 96, 0.7);
+}
+.archive .slot__icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: #d9b968;
+}
+.archive .slot__info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.archive .slot__name {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #f0d48a;
+}
+.archive .slot__meta {
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 1.05rem;
+  color: #e6d6b0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.archive .slot__meta--empty {
+  font-style: italic;
+  color: #cbbb95;
+}
+.archive .slot__actions {
+  flex: none;
+  display: flex;
+  gap: 10px;
+}
+
+/* buttons */
+.archive .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.archive .btn__icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.archive .slot .btn {
+  min-width: 126px;
+  padding: 8px 16px;
+  font-size: 1.05rem;
+}
+.archive .btn--secondary,
+.archive .archive__help,
+.archive .archive__back {
+  color: #f0e2c0;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(201, 162, 74, 0.6);
+}
+.archive .btn--secondary .btn__icon,
+.archive .archive__help .btn__icon,
+.archive .archive__back .btn__icon {
+  color: #d9b968;
+}
+.archive .btn--secondary:hover,
+.archive .archive__help:hover,
+.archive .archive__back:hover {
+  border-color: #f0d48a;
+}
+.archive .btn--primary,
+.archive .archive__resume {
+  color: #fbe9c8;
+  background: linear-gradient(180deg, #8e2a26, #5e1714);
+  border: 1px solid #c8806a;
+  box-shadow: inset 0 1px 0 rgba(255, 210, 190, 0.2), 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.archive .btn--primary:hover:not(:disabled),
+.archive .archive__resume:hover {
+  background: linear-gradient(180deg, #a3332e, #6c1b17);
+}
+.archive .btn--primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.archive .slot .btn--ghost {
+  min-width: 0;
+  padding: 8px 10px;
+  color: #cbbb95;
+  background: none;
+  border: 1px solid rgba(201, 162, 74, 0.3);
+}
+
+/* options row */
+.archive__options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 26px;
+  padding-bottom: 22px;
+  position: relative;
+}
+.archive__options::after {
+  content: '';
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  bottom: 0;
+  height: 10px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5z' fill='%23d9b968'/%3E%3C/svg%3E") center / 10px 10px no-repeat,
+    linear-gradient(90deg, transparent, rgba(201, 162, 74, 0.7) 20%, rgba(201, 162, 74, 0.7) 80%, transparent) center / 100% 1px no-repeat;
+}
+.archive .segmented {
+  display: inline-flex;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(201, 162, 74, 0.6);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.archive .segmented__option {
+  padding: 9px 20px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #f0e2c0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.archive .segmented__option + .segmented__option {
+  border-left: 1px solid rgba(201, 162, 74, 0.4);
+}
+.archive .segmented__option--active {
+  color: #fbe9c8;
+  background: linear-gradient(180deg, #8e2a26, #5e1714);
+}
+.archive__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 1.2rem;
+  color: #efe2c2;
+  cursor: pointer;
+}
+.archive__check input {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1.5px solid #e6d6b0;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.25);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.archive__check input:checked::after {
+  content: '';
+  width: 11px;
+  height: 6px;
+  border-left: 2px solid #f4e8cc;
+  border-bottom: 2px solid #f4e8cc;
+  transform: translateY(-1px) rotate(-45deg);
+}
+.archive .archive__help {
+  padding: 9px 20px;
+  font-size: 1rem;
+}
+.archive .notice {
+  margin: 12px 0 0;
+  color: #e6c877;
+}
+.archive .how-to {
+  margin-top: 16px;
+}
+
+/* footer */
+.archive .modal__footer {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 26px;
+  min-height: 150px;
+  padding: 18px 36px 36px;
+  border: 0;
+  background: none;
+  overflow: hidden;
+  border-radius: 0 0 10px 10px;
+}
+.archive__books {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  width: 290px;
+  pointer-events: none;
+}
+.archive .archive__back {
+  position: relative;
+  padding: 14px 32px;
+  font-size: 1.15rem;
+}
+.archive .archive__resume {
+  position: relative;
+  min-width: 210px;
+  padding: 14px 34px;
+  font-size: 1.35rem;
+}
+.archive .archive__resume .btn__icon {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 700px) {
+  .archive .modal__header {
+    padding-left: 100px;
+  }
+  .archive .slot {
+    flex-wrap: wrap;
+  }
+  .archive__options {
+    flex-wrap: wrap;
+  }
+  .archive__books {
+    display: none;
+  }
+}

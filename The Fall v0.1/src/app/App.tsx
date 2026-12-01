@@ -20,11 +20,9 @@ import { Toasts } from '../components/common/Toasts';
 import { playSound } from '../services/AudioService';
 import { NavRail, MapFocusRestore } from '../components/navigation/NavRail';
 import { NavPanel } from '../components/navigation/NavPanel';
-import { StatusRail } from '../components/navigation/StatusRail';
 import { TargetBar } from '../components/navigation/TargetBar';
 import { useNavigation } from '../components/navigation/useNavigation';
 import type { Targeting } from '../components/navigation/targeting';
-import type { NavSectionId } from '../components/navigation/navConfig';
 
 type Dialog =
   | { kind: 'none' }
@@ -58,7 +56,8 @@ export function App({ initialState, onExit, onLoad, onLanguage }: AppProps) {
   const [picked, setPicked] = useState<ProvinceId | null>(null);
   const [trayCollapsed, setTrayCollapsed] = useState(() => {
     try {
-      return sessionStorage.getItem(TRAY_KEY) === '1';
+      // the hand of decrees starts closed; the player opens it with the Decrees button
+      return sessionStorage.getItem(TRAY_KEY) !== '0';
     } catch {
       return false;
     }
@@ -114,6 +113,8 @@ export function App({ initialState, onExit, onLoad, onLanguage }: AppProps) {
 
   const startTargeting = (t: Targeting) => {
     setTargeting(t);
+    // the section panel covers the map; close it so the player can pick on the map
+    dispatchNav({ type: 'SET_MODE', mode: 'compact' });
     // A province already selected on the map is pre-picked if it is a valid target.
     setPicked(selectedId && t.validIds.includes(selectedId) ? selectedId : null);
   };
@@ -136,8 +137,6 @@ export function App({ initialState, onExit, onLoad, onLanguage }: AppProps) {
     setSelectedId(id);
     t.confirm(id);
   };
-
-  const openSection = (id: NavSectionId) => dispatchNav({ type: 'OPEN_SECTION', id });
 
   let modal: JSX.Element | null = null;
   const pendingEvent = state.status === 'ongoing' ? state.activeEvents[0] : undefined;
@@ -195,7 +194,6 @@ export function App({ initialState, onExit, onLoad, onLanguage }: AppProps) {
             targetIds={targeting ? targeting.validIds : null}
           />
         </section>
-        <StatusRail state={state} selected={selected} onOpen={openSection} />
       </main>
       <footer className="game__bottom">
         <CardTray

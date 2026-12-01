@@ -8,10 +8,14 @@ interface ModalProps {
   children: ReactNode;
   footer?: ReactNode;
   tone?: 'default' | 'grave';
+  /** Extra class on the dialog, for dialogs with their own look. */
+  className?: string;
+  /** Decoration drawn inside the header (banner, crest...). */
+  adornment?: ReactNode;
 }
 
 /** Royal-document style dialog. Esc and the backdrop close it when `onClose` is given. */
-export function Modal({ title, subtitle, onClose, children, footer, tone = 'default' }: ModalProps) {
+export function Modal({ title, subtitle, onClose, children, footer, tone = 'default', className = '', adornment }: ModalProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,7 +35,7 @@ export function Modal({ title, subtitle, onClose, children, footer, tone = 'defa
     <div className="modal-backdrop" onClick={onClose}>
       <div
         ref={ref}
-        className={`modal modal--${tone}`}
+        className={`modal modal--${tone} ${className}`}
         role="dialog"
         aria-modal="true"
         aria-label={tr(title)}
@@ -39,6 +43,7 @@ export function Modal({ title, subtitle, onClose, children, footer, tone = 'defa
         onClick={(e) => e.stopPropagation()}
       >
         <header className="modal__header">
+          {adornment}
           <h2 className="modal__title">{tr(title)}</h2>
           {subtitle && <p className="modal__subtitle">{tr(subtitle)}</p>}
           {onClose && (

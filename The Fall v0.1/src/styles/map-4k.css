@@ -1,0 +1,51 @@
+/* ── 4K painted map (KingdomMap4K) ──────────────────────
+   Loaded after map.css. Reuses the painted-map rules (.pmap-*) for hit areas,
+   selection, hover, targets and claims; only the 4K-specific layers live here.
+   No CSS filters on map shapes: panning must stay a pure compositor move. */
+
+/* Frame background matches the artwork's sea so the feathered edge has no seam. */
+.atlas:has(.map4k-map) {
+  background: radial-gradient(ellipse 65% 75% at 50% 50%, #072e3e 0%, #062836 55%, #031d29 100%);
+}
+
+/* Land held by a realm other than the one it is painted in. */
+.map4k-conquered {
+  fill: var(--realm);
+  fill-opacity: 0.3;
+}
+
+/* Live name plates */
+.map4k-label__plaque {
+  fill: rgba(229, 207, 159, 0.92);
+  stroke: #59432a;
+  stroke-width: 1.6;
+}
+.map4k-label__shield path {
+  fill: var(--realm);
+  stroke: #e9cf86;
+  stroke-width: 1.4;
+}
+.map4k-label__shield text {
+  font-family: var(--font-brand);
+  font-size: 10px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: #f6e6b8;
+}
+.map4k-label__text {
+  fill: #2c2015;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  text-anchor: middle;
+}
+.map4k-label--selected .map4k-label__plaque,
+.map4k-label--hovered .map4k-label__plaque {
+  fill: #f1d99f;
+  stroke: #fff0c7;
+  stroke-width: 2.3;
+}
+.map4k-label--dim {
+  opacity: 0.55;
+}

@@ -1,0 +1,135 @@
+/* ══ Side nav: narrow painted rail (purchased mockup art) ══════════════════
+ * Top banner, icon list with the red active plate, castle emblem at the foot.
+ * Labels live in the hover tooltips.
+ */
+.game,
+.game[data-nav='expanded'],
+.game[data-nav='compact'] {
+  --rail-w: 92px;
+}
+.game[data-nav='mapFocus'] {
+  --rail-w: 0px;
+}
+.navrail,
+.navrail.navrail--expanded {
+  z-index: 30;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background:
+    url(/ui/nav-top.png) center top / 100% auto no-repeat,
+    url(/ui/nav-bot.png) center bottom / 100% auto no-repeat,
+    url(/ui/nav-mid.png) center top / 100% auto repeat-y;
+}
+.navrail__banner {
+  flex: none;
+  /* nav-top.png is 242×294: banner + first diamond divider */
+  height: calc(92px * 294 / 242);
+}
+.navrail .navrail__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 6px 0 0;
+  padding: 0 9px;
+  list-style: none;
+}
+.navrail .navrail__list li + li {
+  border-top: 1px solid rgba(201, 162, 74, 0.12);
+}
+.navrail .navrail__list li + li .navrail__item::after {
+  display: none;
+}
+.navrail .navrail__item {
+  justify-content: center;
+  width: 100%;
+  height: 52px;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  clip-path: none;
+  box-shadow: none;
+}
+.navrail .navrail__item:hover,
+.navrail .navrail__item:focus-visible {
+  background: radial-gradient(ellipse at center, rgba(201, 162, 74, 0.16), transparent 70%);
+}
+.navrail .navrail__item--active,
+.navrail .navrail__item--active:hover {
+  margin: 4px 0;
+  height: 46px;
+  background: url(/ui/nav-active.png) center / 100% 100% no-repeat;
+  clip-path: none;
+  box-shadow: 0 0 10px rgba(220, 120, 50, 0.25);
+}
+.navrail .navrail__list li:has(.navrail__item--active),
+.navrail .navrail__list li:has(.navrail__item--active) + li {
+  border-top-color: transparent;
+}
+.navrail__ico {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
+  transition: transform 120ms ease, filter 120ms ease;
+}
+.navrail .navrail__item:hover .navrail__ico {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 4px rgba(240, 190, 90, 0.5));
+}
+.navrail .navrail__item--active .navrail__ico {
+  filter: brightness(1.12) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
+}
+.navrail .navrail__label {
+  display: none;
+}
+.navrail .navrail__dot {
+  top: 6px;
+  right: 10px;
+}
+.navrail__foot {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-end;
+  min-height: 0;
+}
+.navrail__emblem {
+  position: relative;
+  width: 100%;
+  /* the castle emblem area of nav-bot.png */
+  height: calc(92px * 300 / 242);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.navrail__emblem:hover {
+  background: radial-gradient(ellipse at 50% 55%, rgba(201, 162, 74, 0.14), transparent 65%);
+}
+.navrail__emblem[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 60;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 10px;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--parchment-100);
+  background: var(--umber-900);
+  border: 1px solid var(--gold-700);
+  border-radius: 3px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.navrail .navrail__item[data-tip]:hover::after,
+.navrail .navrail__item[data-tip]:focus-visible::after {
+  display: block;
+  left: calc(100% + 14px);
+  right: auto;
+  top: 50%;
+  height: auto;
+  background: var(--umber-900);
+}

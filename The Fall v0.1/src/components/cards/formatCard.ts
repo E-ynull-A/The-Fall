@@ -35,41 +35,51 @@ export function costLines(cost: ResourceDelta): DeltaLine[] {
   }));
 }
 
-export function effectLines(effects: Effect[]): { text: string; positive: boolean }[] {
+/** Icon shown beside an effect on a decree card. */
+export type EffectIcon = ResourceKey | 'gold_up' | 'people' | 'shield' | 'swords' | 'scroll' | 'peace' | 'eye';
+
+export interface EffectLine {
+  text: string;
+  positive: boolean;
+  icon: EffectIcon;
+}
+
+export function effectLines(effects: Effect[]): EffectLine[] {
   const sign = (v: number) => `${v > 0 ? '+' : '−'}${Math.abs(v)}`;
-  return effects.flatMap((e): { text: string; positive: boolean }[] => {
+  return effects.flatMap((e): EffectLine[] => {
     switch (e.kind) {
       case 'resources':
         return RESOURCE_KEYS.filter((k) => e.delta[k] !== undefined).map((k) => {
           const v = e.delta[k] as number;
-          return { text: `${sign(v)} ${LABEL[k]}`, positive: v > 0 };
+          const icon: EffectIcon = k === 'gold' && v > 0 ? 'gold_up' : k;
+          return { text: `${sign(v)} ${LABEL[k]}`, positive: v > 0, icon };
         });
       case 'siege_bonus':
-        return [{ text: `+${e.amount * 10}% siege assault`, positive: true }];
+        return [{ text: `+${e.amount * 10}% siege assault`, positive: true , icon: 'swords' }];
       case 'battle_bonus':
-        return [{ text: `+${e.amount * 10}% next battle`, positive: true }];
+        return [{ text: `+${e.amount * 10}% next battle`, positive: true , icon: 'swords' }];
       case 'reveal_kingdom':
-        return [{ text: `Reveals a rival for ${e.years} years`, positive: true }];
+        return [{ text: `Reveals a rival for ${e.years} years`, positive: true , icon: 'people' }];
       case 'province_stability':
-        return [{ text: `${sign(e.amount)} province stability`, positive: e.amount > 0 }];
+        return [{ text: `${sign(e.amount)} province stability`, positive: e.amount > 0 , icon: 'stability' }];
       case 'province_fortification':
-        return [{ text: `${sign(e.amount)} fortification`, positive: e.amount > 0 }];
+        return [{ text: `${sign(e.amount)} fortification`, positive: e.amount > 0 , icon: 'shield' }];
       case 'province_garrison':
-        return [{ text: `${sign(e.amount)} enemy garrison`, positive: e.amount < 0 }];
+        return [{ text: `${sign(e.amount)} enemy garrison`, positive: e.amount < 0 , icon: 'swords' }];
       case 'province_food':
-        return [{ text: `${sign(e.amount)} province food`, positive: e.amount > 0 }];
+        return [{ text: `${sign(e.amount)} province food`, positive: e.amount > 0 , icon: 'food' }];
       case 'all_provinces_stability':
-        return [{ text: `${sign(e.amount)} stability, all provinces`, positive: e.amount > 0 }];
+        return [{ text: `${sign(e.amount)} stability, all provinces`, positive: e.amount > 0 , icon: 'stability' }];
       case 'kingdom_stability':
-        return [{ text: `${sign(e.amount)} rival stability`, positive: e.amount < 0 }];
+        return [{ text: `${sign(e.amount)} rival stability`, positive: e.amount < 0 , icon: 'stability' }];
       case 'opinion':
-        return [{ text: `${sign(e.amount)} their opinion of you`, positive: e.amount > 0 }];
+        return [{ text: `${sign(e.amount)} their opinion of you`, positive: e.amount > 0 , icon: 'people' }];
       case 'add_card':
-        return [{ text: 'Adds a card to your deck', positive: true }];
+        return [{ text: 'Adds a card to your deck', positive: true , icon: 'scroll' }];
       case 'make_peace':
-        return [{ text: `Truce for ${e.years} years`, positive: true }];
+        return [{ text: `Truce for ${e.years} years`, positive: true , icon: 'peace' }];
       case 'pay_tribute':
-        return [{ text: `Pay ${e.amount} gold tribute`, positive: false }];
+        return [{ text: `Pay ${e.amount} gold tribute`, positive: false , icon: 'gold' }];
     }
   });
 }

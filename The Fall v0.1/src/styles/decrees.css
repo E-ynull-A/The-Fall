@@ -1,0 +1,1294 @@
+/* ── Royal decrees bar ────────────────────────────────────
+ * One dark framed panel: a header row (crown, title, rule, counters), the hand of
+ * compact dark cards with a category-coloured left edge and cost/effect chips,
+ * and the Menu / End Year buttons on the right behind a thin divider.
+ */
+
+.game__bottom {
+  margin: 0 10px 10px;
+  padding: 10px 14px 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 0;
+  background:
+    radial-gradient(ellipse at 30% 0%, rgba(255, 220, 160, 0.05), transparent 60%),
+    linear-gradient(180deg, #221a12, #17120d);
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 -2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.game__bottom .tray {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+/* header row */
+.game__bottom .tray__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  margin-bottom: 10px;
+  color: #d8c69c;
+}
+.tray__crown {
+  flex: none;
+  width: 30px;
+  height: 21px;
+  color: #d9b968;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
+}
+.game__bottom .tray__title {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e6c877;
+}
+.tray__rule {
+  flex: 1 1 auto;
+  min-width: 20px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(201, 162, 74, 0.7), rgba(201, 162, 74, 0.15));
+}
+.game__bottom .tray__plays {
+  flex: none;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 1rem;
+  color: #e6c877;
+}
+.game__bottom .tray__plays.neg {
+  color: #ec8f7d;
+}
+.tray__sep {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  background: rgba(201, 162, 74, 0.5);
+}
+.game__bottom .tray__count {
+  flex: none;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 1rem;
+  color: #cbbb95;
+}
+.game__bottom .tray__toggle {
+  margin-left: 4px;
+  background: transparent;
+  border-color: rgba(201, 162, 74, 0.45);
+}
+
+/* the hand */
+.game__bottom .tray__hand {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  padding: 2px 2px 4px;
+}
+
+.game__bottom .card {
+  --edge: #b8944a;
+  --cat: #d9b968;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: auto;
+  min-height: 112px;
+  padding: 10px 12px 11px 16px;
+  color: #efe2c2;
+  background:
+    linear-gradient(180deg, rgba(255, 225, 170, 0.05), transparent 40%),
+    linear-gradient(180deg, #2a2016, #1c160f);
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  border-radius: 6px;
+  box-shadow:
+    inset 3px 0 0 var(--edge),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.45),
+    0 4px 10px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  cursor: pointer;
+  transform: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+.game__bottom .card::before,
+.game__bottom .card::after {
+  display: none;
+}
+.game__bottom .card:hover,
+.game__bottom .card:focus-visible {
+  border-color: rgba(230, 200, 119, 0.9);
+  transform: translateY(-2px);
+  outline: none;
+}
+.game__bottom .card--selected,
+.game__bottom .card--selected:hover,
+.game__bottom .card--selected:focus-visible {
+  border-color: #f0d48a;
+  transform: translateY(-3px);
+  box-shadow:
+    inset 3px 0 0 var(--edge),
+    0 0 0 1px #f0d48a,
+    0 0 16px rgba(240, 212, 138, 0.35),
+    0 6px 14px rgba(0, 0, 0, 0.5);
+}
+.game__bottom .card--unplayable {
+  filter: saturate(0.25) brightness(0.85);
+  background: linear-gradient(180deg, #2a2a2a, #1d1d1d);
+}
+
+/* category colours (left edge + label) */
+.game__bottom .card--society { --edge: #6f8f3e; --cat: #a9c46a; }
+.game__bottom .card--intrigue { --edge: #4f6680; --cat: #c9d4e2; }
+.game__bottom .card--economy { --edge: #9a8a6a; --cat: #d6c7a2; }
+.game__bottom .card--military { --edge: #a3393a; --cat: #e08f80; }
+.game__bottom .card--politics { --edge: #6e4f8e; --cat: #c5aee0; }
+.game__bottom .card--crisis { --edge: #b0632c; --cat: #e9a46c; }
+
+.game__bottom .card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 0.8rem;
+}
+.game__bottom .card__category {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cat);
+}
+.game__bottom .card__category svg {
+  width: 18px;
+  height: 18px;
+  color: #d9b968;
+}
+.game__bottom .card__rarity {
+  font-size: 0.85rem;
+  color: #f0cf7a;
+  letter-spacing: 0;
+}
+.game__bottom .card__name {
+  margin: 0;
+  min-height: 0;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #f4e8cc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* cost / effect chips */
+.card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: auto;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 2px 8px 2px 5px;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 0.86rem;
+  line-height: 1.2;
+  color: #f1e4c4;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+}
+.chip__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip__icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: #d9b968;
+}
+.chip--cost,
+.chip--down {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 24px, rgba(122, 36, 36, 0.7) 24px);
+}
+.chip--up {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 24px, rgba(64, 84, 34, 0.7) 24px);
+}
+.chip--free {
+  padding-left: 9px;
+  font-style: italic;
+  color: #cbbb95;
+}
+
+/* empty slots */
+.game__bottom .card--empty {
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px dashed rgba(201, 162, 74, 0.3);
+  box-shadow: none;
+}
+.game__bottom .card--empty:hover {
+  transform: none;
+}
+
+/* selected-decree bar (sits over the header row) */
+.game__bottom .decree {
+  top: 0;
+  left: 300px;
+  right: 0;
+  color: #efe2c2;
+  background: #1d1711;
+  border: 1px solid rgba(201, 162, 74, 0.6);
+  border-radius: 4px;
+}
+
+/* Menu / End Year */
+.game__bottom .actionbar {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  gap: 12px;
+  margin-left: 16px;
+  padding: 44px 0 4px 18px;
+  border-left: 1px solid rgba(201, 162, 74, 0.35);
+}
+.game__bottom .actionbar .btn {
+  min-width: 150px;
+  padding: 10px 18px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 4px;
+}
+.game__bottom .actionbar .btn--ghost {
+  color: #e6c877;
+  background: linear-gradient(180deg, #1f1912, #15110c);
+  border: 1px solid rgba(201, 162, 74, 0.7);
+}
+.game__bottom .actionbar .btn--ghost:hover {
+  border-color: #f0d48a;
+}
+.game__bottom .actionbar .btn--end-year {
+  color: #fbe9c8;
+  background: linear-gradient(180deg, #b4423c, #8a2b27);
+  border: 1px solid #d9796a;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 200, 0.25), 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.game__bottom .actionbar .btn--end-year:hover:not(:disabled) {
+  background: linear-gradient(180deg, #c24b44, #962f2a);
+}
+
+/* collapsed: only the header row, buttons stay */
+.game__bottom:has(.tray--collapsed) .actionbar {
+  flex-direction: row;
+  padding-top: 0;
+}
+
+@media (max-width: 1280px) {
+  .game__bottom .tray__hand { gap: 10px; }
+  .game__bottom .actionbar .btn { min-width: 120px; padding: 9px 12px; }
+  .chip { font-size: 0.84rem; padding-right: 7px; }
+}
+@media (max-width: 1000px) {
+  .game__bottom { grid-template-columns: minmax(0, 1fr); }
+  .game__bottom .tray__hand { grid-template-columns: repeat(5, minmax(170px, 1fr)); overflow-x: auto; }
+  .game__bottom .actionbar {
+    flex-direction: row;
+    margin: 10px 0 0;
+    padding: 10px 0 0;
+    border-left: 0;
+    border-top: 1px solid rgba(201, 162, 74, 0.35);
+  }
+}
+
+
+/* ── Per-category card themes ─────────────────────────────
+ * Same layout for every decree; each type gets its own tint, frame and emblem.
+ */
+.game__bottom .card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* large faint emblem of the category in the lower right */
+.game__bottom .card .card__mark {
+  position: absolute;
+  z-index: 0;
+  right: -14px;
+  bottom: -18px;
+  width: 104px;
+  height: 104px;
+  color: var(--cat);
+  opacity: 0.09;
+  pointer-events: none;
+  transform: rotate(-12deg);
+}
+.game__bottom .card .card__mark svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.4;
+}
+
+/* category label as a small badge */
+.game__bottom .card__category {
+  padding: 2px 8px 2px 5px;
+  margin-left: -5px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--edge), transparent 78%);
+}
+
+/* Economy: warm coin-gold, double gilt frame */
+.game__bottom .card--economy {
+  --edge: #c9a24a;
+  --cat: #f0d48a;
+  background:
+    radial-gradient(ellipse at 85% 110%, rgba(240, 200, 110, 0.16), transparent 60%),
+    linear-gradient(180deg, #2e2414, #1d170d);
+  border-color: rgba(214, 178, 96, 0.8);
+  box-shadow:
+    inset 3px 0 0 var(--edge),
+    inset 0 0 0 3px #1a140b,
+    inset 0 0 0 4px rgba(214, 178, 96, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* Military: blood-red steel, hard corners, riveted inner line */
+.game__bottom .card--military {
+  --edge: #b23b38;
+  --cat: #f0a090;
+  border-radius: 2px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0 25%, transparent 25% 50%, rgba(255, 255, 255, 0.018) 50% 75%, transparent 75%) 0 0 / 14px 14px,
+    radial-gradient(ellipse at 90% 100%, rgba(170, 40, 36, 0.22), transparent 60%),
+    linear-gradient(180deg, #2a1614, #190d0c);
+  border-color: rgba(178, 72, 62, 0.75);
+  box-shadow:
+    inset 4px 0 0 var(--edge),
+    inset 0 0 0 3px #150a09,
+    inset 0 0 0 4px rgba(178, 72, 62, 0.4),
+    0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Intrigue: night-blue shadows, dashed inner seam */
+.game__bottom .card--intrigue {
+  --edge: #5d7a9c;
+  --cat: #c6d5ea;
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(120, 150, 200, 0.12), transparent 55%),
+    linear-gradient(180deg, #161b24, #0e1117);
+  border-color: rgba(120, 146, 180, 0.6);
+}
+.game__bottom .card--intrigue::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 4px 4px 4px 7px;
+  border: 1px dashed rgba(150, 175, 210, 0.28);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* Society: soft green, rounded, harvest glow */
+.game__bottom .card--society {
+  --edge: #7aa046;
+  --cat: #bcd88a;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(160, 200, 100, 0.16), transparent 60%),
+    linear-gradient(180deg, #1f2416, #14180e);
+  border-color: rgba(140, 178, 90, 0.6);
+}
+
+/* Politics: royal purple, gilt corner brackets */
+.game__bottom .card--politics {
+  --edge: #8a64b0;
+  --cat: #d6c0ef;
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(160, 120, 210, 0.16), transparent 55%),
+    linear-gradient(180deg, #221a2c, #15101c);
+  border-color: rgba(170, 140, 206, 0.6);
+}
+.game__bottom .card--politics::before,
+.game__bottom .card--politics::after {
+  content: '';
+  display: block;
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: #d9b968;
+  border-style: solid;
+  pointer-events: none;
+}
+.game__bottom .card--politics::before {
+  top: 4px;
+  left: 7px;
+  border-width: 1.5px 0 0 1.5px;
+}
+.game__bottom .card--politics::after {
+  right: 4px;
+  bottom: 4px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+/* Crisis: smouldering ember glow from below */
+.game__bottom .card--crisis {
+  --edge: #d06a2a;
+  --cat: #ffb47a;
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(230, 110, 40, 0.32), transparent 62%),
+    linear-gradient(180deg, #23160f, #170d08);
+  border-color: rgba(214, 120, 60, 0.75);
+  box-shadow:
+    inset 3px 0 0 var(--edge),
+    inset 0 -10px 18px -10px rgba(240, 120, 40, 0.45),
+    0 4px 10px rgba(0, 0, 0, 0.5);
+}
+.game__bottom .card--crisis .card__mark {
+  opacity: 0.14;
+}
+
+/* keep the selected glow and the greyed-out state on top of the themes */
+.game__bottom .card--selected,
+.game__bottom .card--selected:hover,
+.game__bottom .card--selected:focus-visible {
+  border-color: #f0d48a;
+  box-shadow:
+    inset 3px 0 0 var(--edge),
+    0 0 0 1px #f0d48a,
+    0 0 16px rgba(240, 212, 138, 0.35),
+    0 6px 14px rgba(0, 0, 0, 0.5);
+}
+.game__bottom .card--unplayable {
+  filter: saturate(0.2) brightness(0.8);
+}
+
+
+/* ── Painted decree cards (purchased art) ─────────────────
+ * The card art carries the frame, category title, emblem and painting.
+ * Its lower panel was cleared, and the live name, description and
+ * cost/effect chips are laid over it.
+ */
+.game__bottom .tray__hand:has(.card--art) {
+  display: flex;
+  justify-content: center;
+  gap: clamp(10px, 1.4vw, 22px);
+  padding: 4px 2px 2px;
+}
+.game__bottom .card.card--art {
+  --card-h: clamp(230px, 30vh, 300px);
+  flex: 0 0 auto;
+  width: calc(var(--card-h) * 0.548);
+  height: var(--card-h);
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  container-type: inline-size;
+  background: center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+.game__bottom .card.card--art::before,
+.game__bottom .card.card--art::after,
+.game__bottom .card.card--art .card__mark {
+  display: none;
+}
+.game__bottom .card.card--art:hover,
+.game__bottom .card.card--art:focus-visible {
+  transform: translateY(-4px);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6)) brightness(1.06);
+}
+.game__bottom .card.card--art.card--selected,
+.game__bottom .card.card--art.card--selected:hover,
+.game__bottom .card.card--art.card--selected:focus-visible {
+  transform: translateY(-8px);
+  box-shadow: none;
+  filter: drop-shadow(0 0 3px #f6dc8e) drop-shadow(0 0 12px rgba(246, 220, 142, 0.6)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6));
+}
+.game__bottom .card.card--art.card--unplayable {
+  filter: saturate(0.2) brightness(0.7) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+
+.game__bottom .card--art .card__rarity {
+  position: absolute;
+  top: 12.5%;
+  right: 15%;
+  font-size: 5.5cqw;
+  color: #f6dc8e;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* live panel over the cleared lower half of the art */
+.game__bottom .card--art .card__panel {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  top: 57.5%;
+  bottom: 11%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.4cqw;
+  text-align: center;
+}
+.game__bottom .card--art .card__name {
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: 7.8cqw;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: #f6e3ad;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  white-space: normal;
+  overflow: visible;
+}
+.game__bottom .card--art .card__desc {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
+  mask-image: linear-gradient(180deg, #000 70%, transparent);
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 6.3cqw;
+  line-height: 1.15;
+  color: #efe2c2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.game__bottom .card--art .card__divider {
+  flex: none;
+  width: 100%;
+  height: 1px;
+  margin-top: auto;
+  background: linear-gradient(90deg, transparent, rgba(240, 205, 120, 0.85), transparent);
+}
+.game__bottom .card--art .card__chips {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: 100%;
+  gap: 1.8cqw;
+  margin-top: 0;
+}
+.game__bottom .card--art .chip {
+  justify-content: center;
+  gap: 2.4cqw;
+  padding: 0.6cqw 3cqw;
+  font-size: 6.6cqw;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 205, 120, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 235, 190, 0.18), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.game__bottom .card--art .chip--cost,
+.game__bottom .card--art .chip--down {
+  background: linear-gradient(180deg, #7d2422, #4e1312);
+}
+.game__bottom .card--art .chip--up {
+  background: linear-gradient(180deg, #4d5e22, #2c3712);
+}
+.game__bottom .card--art .chip--free {
+  background: rgba(0, 0, 0, 0.35);
+}
+.game__bottom .card--art .chip__icon {
+  width: 6.6cqw;
+  height: 6.6cqw;
+  color: #f0cd78;
+}
+
+.game__bottom .tray__hand:has(.card--art) .card--empty {
+  flex: 0 0 auto;
+  width: calc(clamp(230px, 30vh, 300px) * 0.548);
+  height: clamp(230px, 30vh, 300px);
+  border-radius: 14px;
+}
+
+/* Larger readable view of a card while the pointer rests on it. */
+.game__bottom .card.card--art {
+  transform-origin: 50% 100%;
+  z-index: 1;
+}
+.game__bottom .card.card--art:hover,
+.game__bottom .card.card--art:focus-visible {
+  z-index: 5;
+  transform: translateY(-6px) scale(1.22);
+}
+.game__bottom .card.card--art.card--selected:hover,
+.game__bottom .card.card--art.card--selected:focus-visible {
+  transform: translateY(-8px) scale(1.22);
+}
+.game__bottom,
+.game__bottom .tray,
+.game__bottom .tray__body,
+.game__bottom .tray__body-inner,
+.game__bottom .tray__hand {
+  overflow: visible;
+}
+.game__bottom .tray--collapsed .tray__body-inner {
+  overflow: hidden;
+}
+
+/* The taller card bar leaves less room beside the map: tighten the left rail on short screens. */
+@media (max-height: 1000px) {
+  .navrail__menu,
+  .navrail__item {
+    height: 38px;
+  }
+  .navrail__list {
+    gap: 0;
+  }
+}
+
+
+/* ── Wider, shorter painted cards ─────────────────────────
+ * Slices of the 440x803 art, scaled to the card width (u = width / 440):
+ *   header   rows  26–175  arch, emblem, category title
+ *   picture  rows 250–372  a band through the middle of the painting
+ *   panel    rows 520–700  the cleared, flat panel, stretched to fit the live text
+ *   footer   rows 748–803  bottom edge and ornament
+ */
+.game__bottom .tray__hand:has(.card--art) {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 172px));
+  justify-content: center;
+  align-items: end;
+  gap: clamp(10px, 1.2vw, 20px);
+}
+.game__bottom .card.card--art {
+  --u: calc(100cqw / 440);
+  --p: calc(112 * var(--u));
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  background: none;
+}
+/* the card is its own container, so the slices size from its width */
+.game__bottom .card--art > * {
+  --u: calc(100cqw / 440);
+}
+.game__bottom .card--art .card__slice {
+  display: block;
+  flex: none;
+  width: 100%;
+  background-image: var(--art);
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+}
+.game__bottom .card--art .card__slice--head {
+  height: calc(149 * var(--u));
+  background-position: 0 calc(-26 * var(--u));
+}
+.game__bottom .card--art .card__slice--pic {
+  height: calc(84 * var(--u));
+  background-position: 0 calc(-268 * var(--u));
+}
+.game__bottom .card--art .card__slice--foot {
+  height: calc(55 * var(--u));
+  background-position: 0 calc(-748 * var(--u));
+}
+.game__bottom .card--art .card__panel {
+  position: relative;
+  inset: auto;
+  flex: none;
+  height: auto;
+  min-height: var(--p);
+  padding: calc(12 * var(--u)) calc(52 * var(--u)) calc(4 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(7 * var(--u));
+  background-image: var(--art);
+  background-repeat: no-repeat;
+  /* rows 520–700 (180 rows) stretched to whatever height the live text needs:
+     size = 803/180 of the panel, offset -520/180 of it (= 83.47% position) */
+  background-size: 100% 446.1%;
+  background-position: 0 83.47%;
+}
+.game__bottom .card--art .card__name {
+  max-width: 100%;
+  font-size: calc(30 * var(--u));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.game__bottom .card--art .card__desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  -webkit-mask-image: none;
+  mask-image: none;
+  font-size: calc(21 * var(--u));
+  line-height: 1.12;
+}
+.game__bottom .card--art .card__chips {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: calc(5 * var(--u)) calc(7 * var(--u));
+  margin-top: auto;
+  padding-bottom: calc(4 * var(--u));
+}
+.game__bottom .card--art .chip {
+  gap: calc(6 * var(--u));
+  padding: calc(3 * var(--u)) calc(12 * var(--u)) calc(3 * var(--u)) calc(9 * var(--u));
+  font-size: calc(23 * var(--u));
+}
+.game__bottom .card--art .chip__icon {
+  width: calc(23 * var(--u));
+  height: calc(23 * var(--u));
+}
+.game__bottom .card--art .card__rarity {
+  top: calc(118 * var(--u));
+  right: calc(70 * var(--u));
+  font-size: calc(20 * var(--u));
+}
+.game__bottom .tray__hand:has(.card--art) .card--empty {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 440 / 400;
+}
+
+
+/* ══ Hand of decrees ═════════════════════════════════════
+ * No decree panel any more: a slim bottom bar with a "Decrees" button and the
+ * turn buttons. Opening it fans the cards out over the map, one behind the
+ * other; the card under the pointer rises to the front.
+ */
+.game__bottom {
+  position: relative;
+  margin: 0 10px 10px;
+  padding: 8px 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.game__bottom .actionbar {
+  flex-direction: row;
+  align-self: center;
+  gap: 10px;
+  margin-left: 12px;
+  padding: 0 0 0 16px;
+}
+.game__bottom .actionbar .btn {
+  min-width: 130px;
+  padding: 8px 16px;
+}
+
+.hand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+}
+.hand__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 22px 8px 16px;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f0d48a;
+  background: linear-gradient(180deg, #2c2116, #18120c);
+  border: 1px solid rgba(214, 178, 96, 0.8);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.15), 0 2px 8px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.hand__toggle:hover,
+.hand__toggle:focus-visible,
+.hand--open .hand__toggle {
+  border-color: #f6dc8e;
+  box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.2), 0 0 12px rgba(246, 220, 142, 0.35);
+  outline: none;
+}
+.hand__crown {
+  width: 26px;
+  height: 18px;
+  color: #e6c877;
+}
+.hand__count {
+  padding: 1px 9px;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  color: #1e160d;
+  background: #e6c877;
+  border-radius: 999px;
+}
+.hand__count.neg {
+  color: #fbe9c8;
+  background: #8a2b27;
+}
+
+/* the fan, floating over the bottom of the map */
+.hand__fan {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 16px);
+  width: 0;
+  height: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.hand__slot {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 176px;
+  pointer-events: auto;
+  transform: translateX(calc(-50% + var(--x))) translateY(var(--y)) rotate(var(--r));
+  transform-origin: 50% 120%;
+  transition: transform 160ms ease;
+  /* backwards only: once dealt, the slot's own transform (and hover) takes over */
+  animation: hand-deal 300ms cubic-bezier(0.22, 0.9, 0.24, 1) backwards;
+}
+.hand__slot:nth-child(2) { animation-delay: 30ms; }
+.hand__slot:nth-child(3) { animation-delay: 60ms; }
+.hand__slot:nth-child(4) { animation-delay: 90ms; }
+.hand__slot:nth-child(5) { animation-delay: 120ms; }
+@keyframes hand-deal {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(60px) rotate(0deg);
+  }
+}
+.hand__slot--hot,
+.hand__slot:has(:focus-visible) {
+  z-index: 50 !important;
+  transform: translateX(calc(-50% + var(--x))) translateY(-34px) rotate(0deg) scale(1.16);
+}
+.hand__slot:has(.card--selected) {
+  z-index: 40 !important;
+  transform: translateX(calc(-50% + var(--x))) translateY(-22px) rotate(0deg);
+}
+.hand__slot--hot:has(.card--selected) {
+  z-index: 50 !important;
+  transform: translateX(calc(-50% + var(--x))) translateY(-34px) rotate(0deg) scale(1.16);
+}
+/* inside the fan the card itself stays still; the slot moves */
+.game__bottom .hand__slot .card.card--art,
+.game__bottom .hand__slot .card.card--art:hover,
+.game__bottom .hand__slot .card.card--art:focus-visible,
+.game__bottom .hand__slot .card.card--art.card--selected {
+  transform: none;
+}
+.hand__piles,
+.hand__empty {
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  margin: 0;
+  transform: translateX(-50%) translateY(100%);
+  white-space: nowrap;
+  font-size: 0.85rem;
+  color: #cbbb95;
+  pointer-events: none;
+  display: none;
+}
+
+/* selected-decree bar: just above the fan */
+.game__bottom .hand .decree {
+  position: absolute;
+  left: 50%;
+  right: auto;
+  top: auto;
+  bottom: calc(100% + 440px);
+  z-index: 60;
+  transform: translateX(-50%);
+  width: min(920px, 92vw);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand__slot {
+    animation: none;
+    transition: none;
+  }
+}
+.game__bottom .hand .decree__actions .btn {
+  white-space: nowrap;
+}
+
+/* ── Full-size painted cards in the fan (original art proportions) ── */
+.game__bottom .hand__slot {
+  width: 196px;
+}
+.game__bottom .hand__slot .card.card--art {
+  display: block;
+  aspect-ratio: 440 / 803;
+  height: auto;
+  background-image: var(--art);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.game__bottom .hand__slot .card--art .card__slice {
+  display: none;
+}
+.game__bottom .hand__slot .card--art .card__panel {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  top: 58%;
+  bottom: 11.5%;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  justify-content: center;
+  gap: calc(14 * var(--u));
+  background: none;
+}
+.game__bottom .hand__slot .card--art .card__name {
+  font-size: calc(32 * var(--u));
+  white-space: normal;
+  line-height: 1.08;
+}
+.game__bottom .hand__slot .card--art .card__chips {
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  margin-top: 0;
+  gap: calc(9 * var(--u));
+}
+.game__bottom .hand__slot .card--art .chip {
+  justify-content: center;
+  padding: calc(5 * var(--u)) calc(14 * var(--u));
+  font-size: calc(25 * var(--u));
+}
+.game__bottom .hand__slot .card--art .chip__icon {
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+}
+.game__bottom .hand__slot .card--art .card__rarity {
+  top: 12.5%;
+  right: 15%;
+  font-size: calc(22 * var(--u));
+}
+.game__bottom .card .sr-only {
+  position: absolute !important;
+}
+
+
+/* ── Transparent bottom strip, art button centred with the fan, smooth fan ── */
+.game {
+  position: relative;
+}
+.game__bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 0 14px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+.game__bottom > * {
+  pointer-events: auto;
+}
+.game__bottom .hand {
+  position: static;
+  min-height: 0;
+}
+.game__bottom .actionbar {
+  border-left: 0;
+  margin: 0;
+  padding: 0;
+}
+/* the map now reaches the bottom; keep its frame clear of the floating buttons */
+.game__main {
+  padding-bottom: 10px;
+}
+
+.hand__toggle {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: 300px;
+  height: 40px;
+  padding: 0;
+  background: url(/ui/decrees-button.png) center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  transition: filter 160ms ease, box-shadow 160ms ease;
+}
+.hand__toggle:hover,
+.hand__toggle:focus-visible,
+.hand--open .hand__toggle {
+  border: 0;
+  filter: brightness(1.12);
+  box-shadow: 0 0 16px rgba(246, 220, 142, 0.45), 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+.hand__toggle .hand__crown,
+.hand__toggle .hand__label {
+  display: none;
+}
+.hand__toggle .hand__count {
+  position: absolute;
+  left: 81.1%;
+  width: 13%;
+  top: 25.5%;
+  height: 49%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #2a1d0c;
+  background: none;
+  border-radius: 0;
+}
+.hand__toggle .hand__count.neg {
+  color: #7a1e1a;
+  background: none;
+}
+
+/* the fan sits above the button, centred on it */
+.hand__fan {
+  bottom: 64px;
+}
+.game__bottom .hand .decree {
+  bottom: 500px;
+}
+
+/* smoother fan: longer eased motion, and neighbours slide aside for the hovered card */
+.hand__slot {
+  --dx: 0px;
+  transform: translateX(calc(-50% + var(--x) + var(--dx))) translateY(var(--y)) rotate(var(--r));
+  transition: transform 320ms cubic-bezier(0.22, 0.9, 0.24, 1), filter 320ms ease;
+}
+/* every card on either side slides the same distance, so the neighbour of the raised
+   card is left with a clear strip of its own instead of disappearing behind it */
+.hand__slot--hot ~ .hand__slot {
+  --dx: 150px;
+}
+.hand__slot:has(~ .hand__slot--hot) {
+  --dx: -150px;
+}
+.hand__slot--hot,
+.hand__slot:has(:focus-visible) {
+  transform: translateX(calc(-50% + var(--x))) translateY(-30px) rotate(0deg) scale(1.12);
+}
+.hand__slot:has(.card--selected) {
+  transform: translateX(calc(-50% + var(--x) + var(--dx))) translateY(-22px) rotate(0deg);
+}
+.hand__slot--hot:has(.card--selected) {
+  transform: translateX(calc(-50% + var(--x))) translateY(-30px) rotate(0deg) scale(1.12);
+}
+/* the floating Menu / End Year buttons sit at the map's bottom-right; lift the legend above them */
+.atlas__legend {
+  bottom: 74px;
+}
+/* no hover while the hand is being dealt (see CardTray) */
+.hand__fan--dealing .hand__slot {
+  pointer-events: none;
+}
+
+/* small requirement / "why not" note under the chips */
+.game__bottom .card--art .card__note {
+  margin: calc(6 * var(--u)) 0 0;
+  max-width: 100%;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-style: italic;
+  font-size: calc(19 * var(--u));
+  line-height: 1.15;
+  text-align: center;
+  color: #d8c79c;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.game__bottom .card--art .card__note--blocked {
+  color: #f0a493;
+}
+.game__bottom .card--art.card--unplayable .card__note--blocked {
+  /* stays readable on the greyed-out card */
+  filter: saturate(4) brightness(1.3);
+}
+
+/* fit up to four chips, a two-line name and the note inside the painted panel */
+.game__bottom .hand__slot .card--art .card__panel {
+  top: 57%;
+  bottom: 9.5%;
+  justify-content: flex-start;
+  gap: calc(8 * var(--u));
+}
+.game__bottom .hand__slot .card--art .card__name {
+  font-size: calc(30 * var(--u));
+  line-height: 1.05;
+}
+.game__bottom .hand__slot .card--art .card__chips {
+  gap: calc(6 * var(--u));
+}
+.game__bottom .hand__slot .card--art .chip {
+  padding: calc(3 * var(--u)) calc(12 * var(--u));
+  font-size: calc(23 * var(--u));
+}
+
+/* ── Minimal effect lines + one-line summary on the painted cards ── */
+.game__bottom .card--art .card__fx {
+  list-style: none;
+  margin: 0;
+  padding: calc(8 * var(--u)) 0 0;
+  width: 100%;
+  display: grid;
+  gap: calc(4 * var(--u));
+  border-top: 1px solid rgba(217, 185, 104, 0.35);
+}
+.game__bottom .card--art .fx {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8 * var(--u));
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: calc(24 * var(--u));
+  font-weight: 600;
+  line-height: 1.15;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+.game__bottom .card--art .fx span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.game__bottom .card--art .fx .chip__icon {
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  flex: none;
+  color: currentColor;
+  opacity: 0.9;
+}
+.game__bottom .card--art .fx--cost,
+.game__bottom .card--art .fx--down {
+  color: #f0a493;
+}
+.game__bottom .card--art .fx--up {
+  color: #c4dd8c;
+}
+.game__bottom .card--art .fx--free {
+  font-style: italic;
+  font-weight: 400;
+  color: #cbbb95;
+}
+.game__bottom .card--art .card__summary {
+  margin: calc(6 * var(--u)) 0 0;
+  padding-top: calc(6 * var(--u));
+  width: 100%;
+  border-top: 1px solid rgba(217, 185, 104, 0.25);
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-style: italic;
+  font-size: calc(20 * var(--u));
+  line-height: 1.18;
+  text-align: center;
+  color: #e9dcbc;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* readable at the real card size (~196px wide) */
+.game__bottom .card--art .fx { font-size: calc(28 * var(--u)); }
+.game__bottom .card--art .fx .chip__icon { width: calc(25 * var(--u)); height: calc(25 * var(--u)); }
+.game__bottom .card--art .card__summary { font-size: calc(25 * var(--u)); }
+.game__bottom .card--art .card__note { font-size: calc(23 * var(--u)); }
+/* a touch larger, at the user's request */
+.game__bottom .card--art .fx { font-size: calc(32 * var(--u)); }
+.game__bottom .card--art .fx .chip__icon { width: calc(28 * var(--u)); height: calc(28 * var(--u)); }
+.game__bottom .card--art .card__summary { font-size: calc(28 * var(--u)); }
+.game__bottom .card--art .card__note { font-size: calc(25 * var(--u)); }
+.game__bottom .hand__slot .card--art .card__name { font-size: calc(33 * var(--u)); }
+/* larger text still fits: panel starts at the painting's lower edge and may use the footer band */
+.game__bottom .hand__slot .card--art .card__panel {
+  top: 56.5%;
+  bottom: 6.5%;
+  justify-content: flex-start;
+  gap: calc(6 * var(--u));
+}
+.game__bottom .hand__slot .card--art .card__name {
+  font-size: calc(30 * var(--u));
+  flex: none;
+}
+.game__bottom .card--art .card__fx {
+  padding-top: calc(6 * var(--u));
+  gap: calc(2 * var(--u));
+}
+.game__bottom .card--art .fx { font-size: calc(30 * var(--u)); }
+.game__bottom .card--art .card__summary { margin-top: calc(4 * var(--u)); font-size: calc(27 * var(--u)); }
+
+/* small card text in a clear upright face (the italic Garamond was hard to read at this size) */
+.game__bottom .card--art .fx,
+.game__bottom .card--art .card__summary,
+.game__bottom .card--art .card__note {
+  font-family: var(--font-ui);
+  font-style: normal;
+  letter-spacing: 0.01em;
+}
+.game__bottom .card--art .fx {
+  font-weight: 700;
+  font-size: calc(29 * var(--u));
+}
+.game__bottom .card--art .card__summary {
+  font-weight: 500;
+  font-size: calc(25 * var(--u));
+  color: #efe4c8;
+}
+.game__bottom .card--art .card__note {
+  font-weight: 500;
+  font-size: calc(22 * var(--u));
+}
+/* the decree bar and hover card */
+.game__bottom .decree__reason,
+.game__bottom .decree__target,
+.game__bottom .decree .small {
+  font-family: var(--font-ui);
+  font-style: normal;
+}
+.ptip__val,
+.ptip__flag {
+  font-family: var(--font-ui);
+}
