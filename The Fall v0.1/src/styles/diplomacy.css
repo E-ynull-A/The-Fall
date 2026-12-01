@@ -1,0 +1,297 @@
+/* ── Diplomacy section (user's reference design) ──────────────────────────────
+   A gold-framed panel: painted header strip (public/ui/dip-head.png, baked text removed,
+   live title on top), then one card per rival court. Decor (crown, scroll, books) stays
+   bottom-right from the shared panel decor. */
+.navpanel--diplomacy .navpanel__head,
+.navpanel--diplomacy .navpanel__ribbon,
+.navpanel--diplomacy .navpanel__scene {
+  display: none;
+}
+.navpanel--diplomacy .navpanel__body {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  padding: 0.7cqw 0.8cqw 0.8cqw;
+  overflow: hidden;
+}
+.navpanel--diplomacy .navpanel__decor {
+  z-index: 2;
+  right: 1.2%;
+  bottom: 1.4%;
+  width: min(27%, 470px);
+  opacity: 1;
+}
+
+.dipv {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: clamp(12px, 1.02cqw, 19px);
+  color: #efe2c4;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(120, 78, 34, 0.12), transparent 55%),
+    linear-gradient(180deg, #1e1409, #150d06);
+  border: 1.5px solid #c0913f;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 4px rgba(18, 10, 5, 0.75),
+    inset 0 0 0 5px rgba(201, 162, 74, 0.4),
+    0 8px 22px rgba(0, 0, 0, 0.55);
+}
+.dipv::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    url(/ui/eco-corner-tl.svg) left top / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-tr.svg) right top / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-bl.svg) left bottom / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-br.svg) right bottom / 1.7cqw 1.7cqw no-repeat;
+}
+
+/* header strip: the art reaches 124/1683 of the width; the banner tail hangs below the gold rule */
+.diph {
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1683 / 124;
+  margin-bottom: -1.55cqw;
+  container-type: inline-size;
+  background: url(/ui/dip-head.png) center top / 100% 100% no-repeat;
+  border-radius: 9px 9px 0 0;
+  z-index: 1;
+}
+.diph > * {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+.diph__title {
+  left: 13.6%;
+  top: 27%;
+  font-family: var(--font-display);
+  font-size: 2.15cqw;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #ebc97f;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+}
+.diph__sub {
+  left: 13.6%;
+  top: 58%;
+  font-size: 1.45cqw;
+  font-style: italic;
+  color: #ecdcbc;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.diph__close {
+  right: 1.25%;
+  top: 38%;
+  width: 3cqw;
+  height: 3cqw;
+  display: grid;
+  place-items: center;
+  font-size: 1.9cqw;
+  font-weight: 700;
+  color: #f6e5b8;
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 0.5cqw;
+  cursor: pointer;
+}
+.diph__close:hover { border-color: #f0d48a; }
+
+/* court cards */
+.dipv__list {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 2.1% 1em;
+}
+.dipc {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8.2em minmax(0, 1fr) auto;
+  align-items: start;
+  padding: 0.85em 1.4em 0.75em 0;
+  background: linear-gradient(180deg, rgba(38, 25, 13, 0.92), rgba(24, 15, 8, 0.92));
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  border-radius: 9px;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.dipc__crest {
+  align-self: center;
+  justify-self: center;
+  width: 4.3em;
+  height: auto;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
+}
+.dipc__body {
+  min-width: 0;
+  padding-left: 1.4em;
+  border-left: 1px solid rgba(201, 162, 74, 0.3);
+}
+.dipc__name {
+  margin: 0 0 0.25em;
+  font-family: var(--font-display);
+  font-size: 1.32em;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f0d79a;
+}
+.dipc__info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75em;
+  margin: 0 0 0.6em;
+  font-family: var(--font-ui, var(--font-body));
+  font-size: 1em;
+  color: #e7d7b4;
+}
+.dipc__info img {
+  width: 1.45em;
+  height: auto;
+}
+.dipc__info i {
+  font-style: normal;
+  color: rgba(231, 215, 180, 0.7);
+}
+.dipc__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+}
+.dipc__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-width: 11.2em;
+  height: 2.55em;
+  padding: 0 1.1em;
+  font-family: var(--font-ui, var(--font-body));
+  font-size: 1.02em;
+  text-transform: capitalize;
+  color: #f1e3c3;
+  background: linear-gradient(180deg, #24170c, #170f07);
+  border: 1px solid rgba(201, 151, 63, 0.75);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.06);
+  cursor: pointer;
+}
+.dipc__btn img {
+  width: 1.45em;
+  height: 1.45em;
+  object-fit: contain;
+}
+.dipc__btn:hover:not(:disabled) {
+  border-color: #f0d48a;
+  background: linear-gradient(180deg, #2f1f10, #1d130a);
+}
+.dipc__btn--war {
+  color: #f0554a;
+  border-color: rgba(226, 64, 52, 0.85);
+  background: linear-gradient(180deg, #2a110c, #1a0b07);
+}
+.dipc__btn--war:hover:not(:disabled) {
+  border-color: #ff6a5c;
+}
+.dipc__btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.dipc__stance {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: 0.05em;
+  padding: 0.3em 0.75em;
+  font-size: 1.05em;
+  color: #f3e3bd;
+  white-space: nowrap;
+  border: 1px solid rgba(201, 151, 63, 0.8);
+  border-radius: 999px;
+  background: rgba(14, 9, 4, 0.6);
+}
+.dipc__stance img {
+  width: 0.8em;
+  height: auto;
+}
+.dipc__stance--war { color: #f0685c; border-color: rgba(226, 64, 52, 0.85); }
+.dipc__stance--alliance { color: #8ad06a; }
+.dipc__stance--fallen { opacity: 0.6; }
+.dipc--fallen { opacity: 0.7; }
+
+.dipv__recent {
+  padding: 0.6em 1.2em;
+  font-size: 0.95em;
+  font-style: italic;
+  color: #e3d2ad;
+  background: rgba(14, 9, 4, 0.55);
+  border-left: 3px solid #c0913f;
+  border-radius: 4px;
+}
+.dipv__recent p { margin: 0.15em 0; }
+/* the header art already carries the two top corner flourishes */
+.dipv::after {
+  background:
+    url(/ui/eco-corner-bl.svg) left bottom / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-br.svg) right bottom / 1.7cqw 1.7cqw no-repeat;
+}
+/* the lion banner hangs fully above the first court card */
+.diph { margin-bottom: 0.9em; }
+
+/* header v2: same band, banner, title/subtitle placement and close button as the Army header
+   (art = army band with the swords swapped for the scales: public/ui/dip-band.png) */
+.diph {
+  aspect-ratio: 1615 / 118;
+  margin-bottom: 0.9em;
+  background-image: url(/ui/dip-band.png);
+  border-radius: 9px 9px 0 0;
+}
+.diph__title {
+  left: 13.9%;
+  top: 31.2%;
+  font-size: 2.6cqw;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: #f0cf7e;
+}
+.diph__sub {
+  left: 14.4%;
+  top: 64.4%;
+  font-size: 1.25cqw;
+}
+.diph__close {
+  right: 0.8%;
+  top: 18.4%;
+  transform: none;
+  width: 3.1cqw;
+  height: 3.1cqw;
+  font-size: 2cqw;
+  font-weight: 400;
+  color: #f6ecd2;
+  background: rgba(14, 9, 5, 0.75);
+  border: 1.5px solid rgba(230, 200, 130, 0.7);
+}
+/* the band has no corner art of its own, so the frame gets all four flourishes back */
+.dipv::after {
+  background:
+    url(/ui/eco-corner-tl.svg) left top / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-tr.svg) right top / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-bl.svg) left bottom / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-br.svg) right bottom / 1.7cqw 1.7cqw no-repeat;
+}

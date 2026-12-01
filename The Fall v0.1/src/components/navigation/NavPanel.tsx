@@ -18,6 +18,8 @@ import { EconomyHeader } from './EconomyHeader';
 import { EconomyBalance } from './EconomyBalance';
 import { EconomyProvinces } from './EconomyProvinces';
 import { EconomyTaxes } from './EconomyTaxes';
+import { DiplomacyView } from './DiplomacyView';
+import { EventsView } from './EventsView';
 import { ArmyView } from './ArmyView';
 import { ObjectivesSection } from '../sidebar/ObjectivesSection';
 import { EventsSection } from '../sidebar/EventsSection';
@@ -55,6 +57,7 @@ export function NavPanel(props: Props) {
           onOpen={(id) => dispatchNav({ type: 'OPEN_SECTION', id })}
           onShowMap={() => dispatchNav({ type: 'SET_MODE', mode: 'compact' })}
           onOpenLedger={() => dispatchNav({ type: 'OPEN_SECTION', id: 'economy' })}
+          onSetObjective={(objectiveId) => dispatch({ type: 'SET_PRIMARY_OBJECTIVE', objectiveId })}
         />
       );
       break;
@@ -168,6 +171,10 @@ export function NavPanel(props: Props) {
             startTargeting={startTargeting}
             onClose={() => dispatchNav({ type: 'SET_MODE', mode: 'compact' })}
           />
+        ) : section === 'events' ? (
+          <EventsView state={state} onClose={() => dispatchNav({ type: 'SET_MODE', mode: 'compact' })} />
+        ) : section === 'diplomacy' ? (
+          <DiplomacyView state={state} dispatch={dispatch} onClose={() => dispatchNav({ type: 'SET_MODE', mode: 'compact' })} />
         ) : section === 'kingdom' || section === 'provinces' ? (
           content
         ) : (

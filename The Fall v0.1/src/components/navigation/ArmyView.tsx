@@ -1,5 +1,6 @@
 import { useState, type Dispatch } from 'react';
 import { tr } from '../../i18n/i18n';
+import { RealmCrest } from '../common/RealmCrest';
 import type { GameState } from '../../types/game';
 import type { ProvinceId } from '../../types/province';
 import type { Tactic } from '../../types/military';
@@ -216,7 +217,7 @@ export function ArmyView({ state, economy, dispatch, onAttack, onBattle, startTa
           const label = besieged ? 'Besieged' : stance === 'alliance' ? 'Allied' : stance === 'truce' ? 'Truce' : 'Prepare attack';
           return (
             <div key={p.id} className="armv__row">
-              <img className="armv__crest" src={`/ui/army-crest-${owner.id}.png`} alt="" aria-hidden />
+              <RealmCrest kingdom={owner} className="armv__crest" decorative />
               <b className="armv__name">{tr(p.name)}</b>
               <span className="armv__realm">{tr(owner.shortName)}</span>
               <span className="armv__garrison">

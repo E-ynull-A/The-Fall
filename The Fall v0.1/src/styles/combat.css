@@ -361,3 +361,361 @@
   color: var(--burgundy-500);
   border-color: var(--burgundy-500);
 }
+
+/* ── March dialog (user's "Yürüş" reference) ─────────────────────────────────
+   Dark gold-framed dialog sized from the viewport height so it never scrolls; every size is in
+   cqw of the dialog so the layout scales as one piece. */
+.modal.march {
+  width: min(92vw, calc((100vh - 32px) * 0.885), 1180px);
+  max-height: calc(100vh - 32px);
+  container-type: inline-size;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: 1.95cqw;
+  color: #efe2c4;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(120, 78, 34, 0.14), transparent 55%),
+    linear-gradient(180deg, #1d1309, #130c05);
+  border: 2px solid #c0913f;
+  border-top: 2px solid #c0913f;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 5px #110a04,
+    inset 0 0 0 6px rgba(201, 162, 74, 0.45),
+    0 24px 70px rgba(0, 0, 0, 0.75);
+}
+.modal.march::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    url(/ui/eco-corner-tl.svg) left top / 3.4cqw 3.4cqw no-repeat,
+    url(/ui/eco-corner-tr.svg) right top / 3.4cqw 3.4cqw no-repeat,
+    url(/ui/eco-corner-bl.svg) left bottom / 3.4cqw 3.4cqw no-repeat,
+    url(/ui/eco-corner-br.svg) right bottom / 3.4cqw 3.4cqw no-repeat;
+}
+
+/* header: realm banner, live title/subtitle over the castle scenery */
+.march .modal__header {
+  position: relative;
+  flex: none;
+  aspect-ratio: 1152 / 128;
+  margin: 0.55cqw 0.55cqw 0;
+  padding: 0;
+  background:
+    url(/ui/march-head.png) right center / 87.7% 100% no-repeat,
+    linear-gradient(180deg, #1c130a, #140d07);
+  border: 0;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.7);
+  border-radius: 8px 8px 0 0;
+}
+.march .modal__header > * {
+  position: absolute;
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+.march .march__banner {
+  left: 3.7%;
+  top: -0.6cqw;
+  width: 7.2%;
+  height: auto;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+}
+.march .modal__title {
+  left: 13.2%;
+  top: 34%;
+  transform: translateY(-50%);
+  font-family: var(--font-display);
+  font-size: 3.4cqw;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #f4e4bc;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+}
+.march .modal__subtitle {
+  left: 13.4%;
+  top: 72%;
+  transform: translateY(-50%);
+  font-size: 2.15cqw;
+  font-style: italic;
+  color: #ecdcbc;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+.march .modal__close {
+  right: 2.1%;
+  top: 19%;
+  width: 4.9cqw;
+  height: 4.9cqw;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 3.4cqw;
+  line-height: 1;
+  color: #f6ead0;
+  background: rgba(8, 5, 2, 0.85);
+  border: 1.5px solid #c9973f;
+  border-radius: 0.8cqw;
+}
+.march .modal__close:hover { border-color: #f0d48a; }
+
+.march .modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05cqw;
+  padding: 1.6cqw 3.6cqw 0;
+  overflow-y: auto;
+}
+
+/* rows and cards */
+.march__card {
+  display: flex;
+  align-items: center;
+  gap: 2.2cqw;
+  padding: 1.1cqw 2cqw;
+  background: linear-gradient(180deg, rgba(36, 24, 12, 0.95), rgba(22, 14, 7, 0.95));
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  border-radius: 0.8cqw;
+  box-shadow: inset 0 0 1.2cqw rgba(0, 0, 0, 0.4);
+}
+.march__ico {
+  flex: none;
+  width: 5.2cqw;
+  height: 5.2cqw;
+  object-fit: contain;
+}
+.march__troops label {
+  display: grid;
+  gap: 0.4cqw;
+  padding-right: 2.4cqw;
+  border-right: 1px solid rgba(201, 162, 74, 0.45);
+  cursor: pointer;
+}
+.march__troops label span { font-size: 0.95em; color: #e8d8b3; }
+.march__troops label b {
+  font-family: var(--font-display);
+  font-size: 1.35em;
+  font-weight: 700;
+  color: #f6ead0;
+}
+.march__troops input[type="range"] {
+  flex: 1;
+  height: 2.6cqw;
+  margin: 0 0.4cqw;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.march__troops input[type="range"]::-webkit-slider-runnable-track {
+  height: 1.7cqw;
+  border-radius: 1cqw;
+  background:
+    linear-gradient(180deg, #ffd977, #d89d2c) 0 0 / var(--fill, 100%) 100% no-repeat,
+    rgba(8, 5, 2, 0.8);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.35);
+}
+.march__troops input[type="range"]::-moz-range-track {
+  height: 1.7cqw;
+  border-radius: 1cqw;
+  background: rgba(8, 5, 2, 0.8);
+}
+.march__troops input[type="range"]::-moz-range-progress {
+  height: 1.7cqw;
+  border-radius: 1cqw;
+  background: linear-gradient(180deg, #ffd977, #d89d2c);
+}
+.march__troops input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.4cqw;
+  height: 2.6cqw;
+  margin-top: -0.45cqw;
+  border-radius: 0.4cqw;
+  background: #f6e2a6;
+  border: 1px solid #8a6424;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+.march__troops input[type="range"]::-moz-range-thumb {
+  width: 1.4cqw;
+  height: 2.6cqw;
+  border-radius: 0.4cqw;
+  background: #f6e2a6;
+  border: 1px solid #8a6424;
+}
+.march__deflabel { flex: none; width: 21cqw; font-size: 1.05em; color: #e8d8b3; }
+.march__deftext { font-size: 1.05em; line-height: 1.45; color: #f3e6c6; }
+.march__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4cqw; }
+.march__str { padding-top: 0.7cqw; padding-bottom: 0.7cqw; }
+.march__str .march__ico { width: 4cqw; height: 4cqw; }
+.march__str span { flex: 1; font-size: 1.05em; color: #e8d8b3; }
+.march__str b {
+  font-family: var(--font-display);
+  font-size: 1.45em;
+  font-weight: 700;
+  color: #f6dfa0;
+}
+.march__odds { display: block; }
+.march__odds .odds__row { color: #efe2c4; }
+
+.march__note,
+.march__warn {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  margin: 0;
+  padding: 1.2cqw 2.2cqw;
+  font-size: 1.02em;
+  line-height: 1.45;
+  border-radius: 0.8cqw;
+}
+.march__note {
+  font-style: italic;
+  color: #efe4c6;
+  background: linear-gradient(180deg, rgba(56, 52, 22, 0.85), rgba(38, 34, 14, 0.85));
+  border: 1px solid rgba(160, 150, 80, 0.55);
+  border-left: 0.5cqw solid #9b9a4a;
+}
+.march__note img,
+.march__warn img { flex: none; width: 4.4cqw; height: 4.4cqw; object-fit: contain; }
+.march__warn {
+  color: #f6e8cc;
+  background: linear-gradient(180deg, rgba(92, 18, 14, 0.9), rgba(62, 12, 9, 0.9));
+  border: 1px solid rgba(200, 70, 55, 0.6);
+  border-left: 0.5cqw solid #d83b2c;
+}
+.march__muted { margin: 0; font-style: italic; color: #cdbb93; }
+
+/* tactics */
+.march__tactics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.3cqw 1.6cqw;
+  margin: 0.6cqw 0 0;
+  padding: 0;
+  border: 0;
+}
+.march__tactics legend {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  width: 100%;
+  margin-bottom: 1.3cqw;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 1.15em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f0cf7e;
+}
+.march__tactics legend span { font-size: 0.8em; color: #c9973f; }
+.march__tactics legend span:last-child { flex: 1; display: flex; align-items: center; gap: 0.6cqw; }
+.march__tactics legend span:last-child::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #c9973f, transparent); }
+.march__tactic {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6.5cqw minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 1.6cqw;
+  align-items: center;
+  min-height: 10.6cqw;
+  padding: 1.4cqw 2.2cqw;
+  background: linear-gradient(180deg, rgba(36, 24, 12, 0.95), rgba(22, 14, 7, 0.95));
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  border-radius: 0.8cqw;
+  cursor: pointer;
+}
+.march__tactic input { position: absolute; opacity: 0; pointer-events: none; }
+.march__tactic img { grid-row: 1 / span 2; width: 5.2cqw; height: 5.2cqw; object-fit: contain; }
+.march__tname {
+  align-self: end;
+  font-family: var(--font-display);
+  font-size: 1.05em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #f3e4bd;
+}
+.march__tdesc { align-self: start; margin-top: 0.4cqw; font-size: 0.98em; font-style: italic; line-height: 1.35; color: #e4d4b0; }
+.march__tactic:hover:not(.is-on) { border-color: #e6c06a; }
+.march__tactic:focus-within { outline: 1px solid #f0d48a; outline-offset: 2px; }
+.march__tactic.is-on {
+  background: linear-gradient(180deg, #6b1810, #4a0f09);
+  border: 1.5px solid #ff8a3d;
+  box-shadow: 0 0 1.4cqw rgba(255, 110, 40, 0.55), inset 0 0 1.2cqw rgba(0, 0, 0, 0.35);
+}
+
+/* footer: ornament rule and the two buttons */
+.march .modal__footer {
+  display: grid;
+  justify-items: center;
+  gap: 1.8cqw;
+  padding: 1.6cqw 3.6cqw 3cqw;
+  border: 0;
+}
+.march__rule {
+  justify-self: stretch;
+  height: 1.4cqw;
+  background:
+    linear-gradient(45deg, transparent 40%, #e0b25a 40%, #e0b25a 60%, transparent 60%) center / 1.4cqw 1.4cqw no-repeat,
+    linear-gradient(90deg, transparent, #c9973f 25%, #c9973f 45%, transparent 47%, transparent 53%, #c9973f 55%, #c9973f 75%, transparent) center / 100% 1px no-repeat;
+}
+.march__btns { display: flex; gap: 2.6cqw; }
+.march__cancel,
+.march__go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6cqw;
+  height: 6.4cqw;
+  font-family: var(--font-display);
+  font-size: 1.2em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 0.8cqw;
+  cursor: pointer;
+}
+.march__cancel {
+  width: 21.6cqw;
+  color: #f0e0bb;
+  background: linear-gradient(180deg, #2c1d0e, #1a1108);
+  border: 1.5px solid #b98b3c;
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.35);
+}
+.march__go {
+  min-width: 37.5cqw;
+  padding: 0 2.6cqw;
+  color: #ffeac0;
+  background: linear-gradient(180deg, #b3271c, #741109);
+  border: 1.5px solid #e3a04a;
+  box-shadow: inset 0 0 0 3px rgba(60, 8, 4, 0.45), 0 0 1cqw rgba(200, 50, 20, 0.35);
+}
+.march__go img { width: 4.6cqw; height: 4.6cqw; object-fit: contain; }
+.march__cancel:hover { border-color: #f0d48a; }
+.march__go:hover:not(:disabled) { filter: brightness(1.1); }
+.march__go:disabled { opacity: 0.5; cursor: not-allowed; }
+/* the dialog cannot size its own type in cqw (it is the container), so derive it from the same width */
+.modal.march { font-size: calc(min(92vw, (100vh - 32px) * 0.885, 1180px) * 0.0195); }
+/* march: banner stays inside the header band, centred footer, slightly larger type like the reference */
+.modal.march { font-size: calc(min(92vw, (100vh - 32px) * 0.885, 1180px) * 0.0212); }
+.march .march__banner { top: -0.4cqw; height: 100%; width: auto; }
+.march .modal__footer { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.march__rule {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  height: auto;
+  background: none;
+  color: #e0b25a;
+  font-size: 1.6cqw;
+  line-height: 1;
+}
+.march__rule::before,
+.march__rule::after { content: ""; flex: 1; height: 1px; }
+.march__rule::before { background: linear-gradient(90deg, transparent, #c9973f); }
+.march__rule::after { background: linear-gradient(90deg, #c9973f, transparent); }
+.march__rule i { font-style: normal; }

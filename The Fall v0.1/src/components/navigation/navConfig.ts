@@ -17,7 +17,5 @@ export const NAV_SECTIONS: readonly NavSectionDef[] = [
   { id: 'economy', label: 'Economy', hint: 'Income, expenses, food and tax policy' },
   { id: 'military', label: 'Military', hint: 'Recruitment, attacks, sieges and defense' },
   { id: 'diplomacy', label: 'Diplomacy', hint: 'Relations, alliances, peace and war' },
-  { id: 'politics', label: 'Politics', hint: 'Legitimacy, order and internal decisions' },
   { id: 'events', label: 'Events', hint: 'Crises, decisions and the chronicle' },
-  { id: 'objectives', label: 'Objectives', hint: 'Campaign objectives, progress and rewards' },
 ];

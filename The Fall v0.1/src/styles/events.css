@@ -1,0 +1,284 @@
+/* ── Events section (user's reference design) ──────────────────────────────
+   Gold-framed panel, painted header strip (public/ui/ev-head.png, baked text removed),
+   a two-part summary strip (active crises | chronicle) and a year timeline. */
+.navpanel--events .navpanel__head,
+.navpanel--events .navpanel__ribbon,
+.navpanel--events .navpanel__scene {
+  display: none;
+}
+.navpanel--events .navpanel__body {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  padding: 0.7cqw 0.8cqw 0.8cqw;
+  overflow: hidden;
+}
+.navpanel--events .navpanel__decor {
+  z-index: 2;
+  right: 1.2%;
+  bottom: 1.4%;
+  width: min(27%, 470px);
+  opacity: 1;
+}
+
+.evv {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body, 'EB Garamond', serif);
+  font-size: clamp(12px, 1.02cqw, 19px);
+  color: #efe2c4;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(120, 78, 34, 0.12), transparent 55%),
+    linear-gradient(180deg, #1e1409, #150d06);
+  border: 1.5px solid #c0913f;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 4px rgba(18, 10, 5, 0.75),
+    inset 0 0 0 5px rgba(201, 162, 74, 0.4),
+    0 8px 22px rgba(0, 0, 0, 0.55);
+}
+.evv::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    url(/ui/eco-corner-bl.svg) left bottom / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-br.svg) right bottom / 1.7cqw 1.7cqw no-repeat;
+}
+
+.evh {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1681 / 112;
+  margin-bottom: -0.55cqw;
+  container-type: inline-size;
+  background: url(/ui/ev-head.png) center top / 100% 100% no-repeat;
+  border-radius: 9px 9px 0 0;
+}
+.evh > * {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+.evh__title {
+  left: 11%;
+  top: 31%;
+  font-family: var(--font-display);
+  font-size: 2.45cqw;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ebc97f;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+}
+.evh__sub {
+  left: 11%;
+  top: 67%;
+  font-size: 1.38cqw;
+  font-style: italic;
+  color: #ecdcbc;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.evh__close {
+  right: 1.35%;
+  top: 46%;
+  width: 2.9cqw;
+  height: 2.9cqw;
+  display: grid;
+  place-items: center;
+  font-size: 1.8cqw;
+  font-weight: 700;
+  color: #f6e5b8;
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 0.5cqw;
+  cursor: pointer;
+}
+.evh__close:hover { border-color: #f0d48a; }
+
+/* summary strip */
+.evs {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 1.2em 1.4% 1.1em;
+  padding: 0.9em 0;
+  background: linear-gradient(180deg, rgba(38, 25, 13, 0.92), rgba(24, 15, 8, 0.92));
+  border: 1px solid rgba(201, 162, 74, 0.6);
+  border-radius: 8px;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.35);
+}
+.evs__half {
+  display: flex;
+  align-items: center;
+  gap: 1.3em;
+  min-width: 0;
+  padding: 0 2.6em;
+}
+.evs__half + .evs__half { border-left: 1px solid rgba(201, 162, 74, 0.35); }
+.evs__half img {
+  flex: none;
+  width: 2.7em;
+  height: auto;
+}
+.evs__half h3 {
+  margin: 0 0 0.2em;
+  font-family: var(--font-display);
+  font-size: 1.25em;
+  font-weight: 700;
+  text-transform: capitalize;
+  color: #f0d79a;
+}
+.evs__half p {
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.02em;
+  font-style: italic;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #d9c8a2;
+}
+
+/* timeline */
+.evt {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 1.4% 1em 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.evt__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8.6em minmax(0, 1fr);
+  align-items: center;
+  padding-left: 5.6em;
+  margin-bottom: 0.65em;
+}
+.evt__row::before {
+  /* the vertical rule of the timeline */
+  content: '';
+  position: absolute;
+  left: 3.35em;
+  top: -0.65em;
+  bottom: -0.65em;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(201, 162, 74, 0.15), rgba(201, 162, 74, 0.75), rgba(201, 162, 74, 0.15));
+}
+.evt__row::after {
+  /* the diamond on the rule */
+  content: '';
+  position: absolute;
+  left: calc(3.35em - 0.42em);
+  top: 50%;
+  width: 0.85em;
+  height: 0.85em;
+  background: #e2b45e;
+  transform: translateY(-50%) rotate(45deg);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+}
+.evt__year {
+  justify-self: start;
+  min-width: 3.9em;
+  padding: 0.28em 0.7em;
+  font-family: var(--font-display);
+  font-size: 1.3em;
+  font-weight: 700;
+  text-align: center;
+  color: #f3e3bd;
+  background: #130c06;
+  border: 1.5px solid #c9973f;
+  border-radius: 0.55em;
+}
+.evt__card {
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+  min-height: 4.6em;
+  padding: 0 1.3em 0 1.9em;
+  background: linear-gradient(180deg, rgba(38, 25, 13, 0.92), rgba(24, 15, 8, 0.92));
+  border: 1px solid rgba(201, 162, 74, 0.5);
+  border-radius: 8px;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.35), 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+.evt__badge {
+  flex: none;
+  align-self: stretch;
+  width: 3.3em;
+  object-fit: cover;
+  object-position: center top;
+}
+.evt__card b {
+  display: block;
+  font-size: 1.25em;
+  font-weight: 500;
+  color: #f6ecd2;
+}
+.evt__card em {
+  display: block;
+  margin-top: 0.2em;
+  font-size: 1.06em;
+  color: #e0cfaa;
+}
+.evt__sev {
+  display: inline-block;
+  margin-right: 0.6em;
+  padding: 0.05em 0.55em;
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: 0.15em;
+  border-radius: 3px;
+}
+.evt__sev--crisis { color: #ffd6cf; background: #8e2218; }
+.evt__sev--warning { color: #2b1a05; background: #e0a83c; }
+.evt__sev--opportunity { color: #10230a; background: #79c25a; }
+/* timeline proportions matched to the reference: rule, year badge and card closer together */
+.evt__row { grid-template-columns: 6em minmax(0, 1fr); padding-left: 7.3em; }
+.evt__row::before { left: 4.9em; }
+.evt__row::after { left: calc(4.9em - 0.42em); }
+/* type sized like the reference */
+.evv { font-size: clamp(12px, 1.28cqw, 24px); }
+.evs { padding: 0.75em 0; }
+
+/* header v2: same band and placement as the Army / Diplomacy headers (public/ui/ev-band.png) */
+.evh {
+  aspect-ratio: 1615 / 118;
+  margin-bottom: 0;
+  background-image: url(/ui/ev-band.png);
+}
+.evh__title { left: 13.9%; top: 31.2%; font-size: 2.6cqw; color: #f0cf7e; }
+.evh__sub { left: 14.4%; top: 64.4%; font-size: 1.25cqw; }
+.evh__close {
+  right: 0.8%;
+  top: 18.4%;
+  transform: none;
+  width: 3.1cqw;
+  height: 3.1cqw;
+  font-size: 2cqw;
+  font-weight: 400;
+  color: #f6ecd2;
+  background: rgba(14, 9, 5, 0.75);
+  border: 1.5px solid rgba(230, 200, 130, 0.7);
+}
+.evv::after {
+  background:
+    url(/ui/eco-corner-tl.svg) left top / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-tr.svg) right top / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-bl.svg) left bottom / 1.7cqw 1.7cqw no-repeat,
+    url(/ui/eco-corner-br.svg) right bottom / 1.7cqw 1.7cqw no-repeat;
+}

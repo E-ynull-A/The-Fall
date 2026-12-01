@@ -21,6 +21,8 @@ import './styles/sidepanel.css';
 import './styles/provinces.css';
 import './styles/navrail-art.css';
 import './styles/army.css';
+import './styles/diplomacy.css';
+import './styles/events.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element missing');

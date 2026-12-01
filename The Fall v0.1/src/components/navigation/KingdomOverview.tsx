@@ -15,6 +15,8 @@ interface Props {
   onOpen: (id: NavSectionId) => void;
   onShowMap: () => void;
   onOpenLedger: () => void;
+  /** Sets the primary campaign objective (the old Objectives tab now lives in this card). */
+  onSetObjective: (id: string) => void;
 }
 
 const signed = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${Math.abs(v)}` : '0');
@@ -206,7 +208,7 @@ function MiniMap({ state, onShowMap }: { state: GameState; onShowMap: () => void
 }
 
 /** The Kingdom section: a full overview dashboard built from game state. */
-export function KingdomOverview({ state, economy, onOpen, onShowMap, onOpenLedger }: Props) {
+export function KingdomOverview({ state, economy, onOpen, onShowMap, onOpenLedger, onSetObjective }: Props) {
   const player = getPlayerKingdom(state);
   const totals = getRawProvinceTotals(state, player.id);
   const owned = getProvincesOwnedBy(state, player.id);
@@ -218,9 +220,11 @@ export function KingdomOverview({ state, economy, onOpen, onShowMap, onOpenLedge
   const rel = state.relations.filter((x) => x.kingdomA === me || x.kingdomB === me);
   const diplomacy = rel.length ? Math.round(rel.reduce((s, x) => s + x.opinion, 0) / rel.length) : 0;
   const wars = rel.filter((x) => x.stance === 'war').length;
-  const primary = getAllObjectiveProgress(state).find((o) => o.definition.id === state.primaryObjectiveId);
+  const objectives = getAllObjectiveProgress(state);
+  const primary = objectives.find((o) => o.definition.id === state.primaryObjectiveId) ?? objectives[0];
+  const others = objectives.filter((o) => o.definition.id !== primary?.definition.id);
+  const pctOf = (c: number, t: number) => (t ? Math.min(100, Math.round((c / t) * 100)) : 0);
   const modifiers = kingdomModifiers(state, economy);
-  const recent = [...state.chronicle].reverse().filter((c) => c.kind !== 'system').slice(0, 4);
   const upcoming = [...state.delayedEffects].sort((a, b) => a.triggerYear - b.triggerYear).slice(0, 3);
 
   const stats = [
@@ -231,10 +235,6 @@ export function KingdomOverview({ state, economy, onOpen, onShowMap, onOpenLedge
     { label: 'Diplomacy', art: 'diplomacy', g: G.scales, value: diplomacy + 100, max: 200, tone: 'blue', delta: wars > 0 ? -1 : 0 },
   ];
 
-  const ago = (year: number) => {
-    const n = state.year - year;
-    return n <= 0 ? tr('this year') : tr(`${n} years ago`);
-  };
 
   return (
     <div className="kov">
@@ -340,22 +340,6 @@ export function KingdomOverview({ state, economy, onOpen, onShowMap, onOpenLedge
           </section>
 
           <div className="kov__stack">
-            <section className="kov-card kov-recent">
-              <h3 className="kov-card__title">{tr('Recent changes')}</h3>
-              {recent.length === 0 ? (
-                <p className="kov-empty">{tr('Nothing yet.')}</p>
-              ) : (
-                <ul className="kov-list">
-                  {recent.map((c) => (
-                    <li key={c.id}>
-                      <Icon g={c.kind === 'battle' ? G.sword : c.kind === 'diplomacy' ? G.scales : c.kind === 'card' ? G.scroll : G.crown} />
-                      <span className="kov-list__text">{tr(c.message)}</span>
-                      <span className="kov-list__when">{ago(c.year)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
             <section className="kov-card kov-trends">
               <h3 className="kov-card__title">
                 {tr('Kingdom trends')} <small>({tr('by year')})</small>
@@ -379,15 +363,62 @@ export function KingdomOverview({ state, economy, onOpen, onShowMap, onOpenLedge
             {tr('Campaign objective')}
           </h3>
           {primary ? (
-            <button className="kov-goal__body" onClick={() => onOpen('objectives')}>
-              <span className="kov-goal__text">{tr(primary.definition.name)}</span>
-              <span className="kov-goal__bar">
-                <i style={{ width: `${Math.min(100, (primary.progress.current / Math.max(1, primary.progress.target)) * 100)}%` }} />
-              </span>
-              <span className="kov-goal__num">
-                {primary.progress.current} / {primary.progress.target}
-              </span>
-            </button>
+            <>
+              <label className="kov-goal__label" htmlFor="kov-objective">
+                {tr('Primary objective')}
+              </label>
+              <select
+                id="kov-objective"
+                className="kov-goal__select"
+                title={tr(primary.definition.description)}
+                value={primary.definition.id}
+                onChange={(e) => onSetObjective(e.target.value)}
+              >
+                {objectives.map((o) => (
+                  <option key={o.definition.id} value={o.definition.id}>
+                    {tr(o.definition.name)}
+                  </option>
+                ))}
+              </select>
+              <div className="kov-goal__body">
+                <span className="kov-goal__bar">
+                  <i style={{ width: `${pctOf(primary.progress.current, primary.progress.target)}%` }} />
+                </span>
+                <span className="kov-goal__num">
+                  {primary.state?.status === 'completed'
+                    ? '✓'
+                    : primary.state?.status === 'failed'
+                      ? '✗'
+                      : `${primary.progress.current} / ${primary.progress.target}`}
+                </span>
+              </div>
+              <p className="kov-goal__reward">
+                <b>{tr('Reward:')}</b> {tr(primary.definition.reward)}
+              </p>
+              {others.length > 0 && (
+                <>
+                  <h4 className="kov-goal__others">{tr('Other ambitions')}</h4>
+                  <ul className="kov-goal__list">
+                    {others.map((o) => {
+                      const p = pctOf(o.progress.current, o.progress.target);
+                      return (
+                        <li key={o.definition.id} className={`kov-goal__item kov-goal__item--${o.state?.status ?? 'active'}`}>
+                          <button onClick={() => onSetObjective(o.definition.id)} title={tr(o.definition.description)}>
+                            <span>{tr(o.definition.name)}</span>
+                            <span className="kov-goal__mini" aria-hidden>
+                              <i style={{ width: `${p}%` }} />
+                            </span>
+                            <span className="kov-goal__pct">
+                              {o.state?.status === 'completed' ? '✓' : o.state?.status === 'failed' ? '✗' : `${p}%`}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              )}
+            </>
           ) : (
             <p className="kov-empty">—</p>
           )}
