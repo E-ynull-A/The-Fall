@@ -1292,3 +1292,22 @@
 .ptip__flag {
   font-family: var(--font-ui);
 }
+
+/* ── Menu in the map's top-right corner, End Year bottom-right; both inset from the
+   map frame (header 84px + main padding 10px + 16px inset). ── */
+@media (min-width: 961px) {
+  .game__bottom {
+    padding: 0 26px 26px;
+  }
+  .game__bottom .actionbar .btn--ghost {
+    position: fixed;
+    top: 110px;
+    right: 26px;
+    z-index: 21;
+  }
+  /* the zoom-reset chip moves below the menu button */
+  .atlas-zoom-reset {
+    top: 66px;
+    right: 16px;
+  }
+}
