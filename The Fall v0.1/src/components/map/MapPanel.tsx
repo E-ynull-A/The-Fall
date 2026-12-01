@@ -1,11 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { tr } from '../../i18n/i18n';
 import type { GameState } from '../../types/game';
 import type { ProvinceId } from '../../types/province';
-import { getKingdomList } from '../../engine/selectors';
 import { KingdomMap4K } from './KingdomMap4K';
 import { ProvinceTooltip } from './ProvinceTooltip';
-import { RealmCrest } from '../common/RealmCrest';
 
 interface MapPanelProps {
   state: GameState;
@@ -24,7 +21,7 @@ interface Hover {
   y: number;
 }
 
-/** The atlas frame: map, hover tooltip and legend. */
+/** The atlas frame: map and hover tooltip. */
 export function MapPanel({ state, selectedId, onSelect, targetIds = null }: MapPanelProps) {
   const frame = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<Hover | null>(null);
@@ -56,19 +53,6 @@ export function MapPanel({ state, selectedId, onSelect, targetIds = null }: MapP
     <div className="atlas" ref={frame} onClick={(e) => e.target === e.currentTarget && onSelect(null)}>
       <KingdomMap4K state={state} selectedId={selectedId} onSelect={onSelect} hoveredId={hover?.id ?? null} onHover={onHover} targetIds={targetIds} />
       {hover && tipId === hover.id && <ProvinceTooltip state={state} provinceId={hover.id} x={hover.x} y={hover.y} flip={hover.x > width - 490} flipY={hover.y > height - 220} />}
-      <div className="atlas__legend" aria-label={tr('Map legend')}>
-        {getKingdomList(state).map((k) => (
-          <span key={k.id} className="legend__item">
-            <RealmCrest kingdom={k} className="legend__crest" decorative />
-            {k.shortName}
-            {k.isPlayer && <em className="legend__you"> {tr('(you)')}</em>}
-          </span>
-        ))}
-        <span className="legend__item">
-          <span className="legend__swatch legend__swatch--claim" />
-          {tr('Ancestral claim')}
-        </span>
-      </div>
     </div>
   );
 }
