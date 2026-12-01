@@ -90,3 +90,28 @@ img.ptip__banner {
   height: 18px;
   margin: -2px 5px -2px 0;
 }
+
+/* Thin, smooth outlines on the 4K map: they sit on the painted border line instead of
+   covering it (the shapes are traced to the line's centre). */
+.map4k-map .pmap-outline {
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.map4k-map .pmap-outline__glow {
+  stroke: rgba(255, 222, 140, 0.32);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.atlas:has(.map4k-map) .pmap-hover {
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.map4k-map .pmap-prov--target {
+  stroke-width: 2;
+}
+.map4k-map .pmap-owner__band {
+  stroke-width: 2;
+}
+.map4k-map .pmap-owner__glow {
+  stroke-width: 5;
+}
