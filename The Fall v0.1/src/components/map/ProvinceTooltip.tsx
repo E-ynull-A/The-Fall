@@ -6,6 +6,7 @@ import { provinceTaxYield } from '../../engine/EconomyManager';
 import { stabilityWord } from '../provinces/provinceUi';
 import { TypeIcon } from './TypeIcon';
 import { PROVINCE_FLAVOR, type RawMaterial } from '../../data/provinces/provinceFlavor';
+import { RealmCrest } from '../common/RealmCrest';
 
 const MATERIAL_LABEL: Record<RawMaterial, string> = { grain: 'Grain', wood: 'Timber', stone: 'Stone' };
 
@@ -143,21 +144,6 @@ const Glyph = {
   ),
 };
 
-/** Owner's banner with a castle, in the realm colour. */
-function RealmBanner() {
-  return (
-    <svg className="ptip__banner" viewBox="0 0 40 52" aria-hidden>
-      <path d="M2 2h36v36L20 50 2 38z" fill="var(--realm)" stroke="#c9a24a" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M5 5h30v31.5L20 46.5 5 36.5z" fill="none" stroke="rgba(0,0,0,.35)" strokeWidth="1" />
-      <g fill="#f1e2bd">
-        <path d="M11 32V20h2.6v2h2.2v-2h2.6v2h2.2v-2h2.6v2h2.2v-2H28v12z" />
-        <path d="M17 19v-5h1.6v1.6h1.6V14h1.6v1.6h1.6V14H25v5z" transform="translate(-1.5 0)" />
-      </g>
-      <path d="M18 32v-4.5a2 2 0 0 1 4 0V32z" fill="var(--realm)" />
-    </svg>
-  );
-}
-
 /** A compact summary that follows the pointer over the atlas. */
 export function ProvinceTooltip({ state, provinceId, x, y, flip, flipY = false }: Props) {
   const p = state.provinces[provinceId];
@@ -177,7 +163,7 @@ export function ProvinceTooltip({ state, provinceId, x, y, flip, flipY = false }
     >
       <div className="ptip__frame">
         <div className="ptip__head">
-          <RealmBanner />
+          <RealmCrest kingdom={owner} className="ptip__banner" decorative />
           <span className="ptip__rule" aria-hidden />
           <div className="ptip__title">
             <div className="ptip__name">

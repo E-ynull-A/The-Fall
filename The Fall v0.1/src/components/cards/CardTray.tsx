@@ -9,6 +9,7 @@ import { getKingdomList } from '../../engine/selectors';
 import { CARD_PLAYS_PER_YEAR } from '../../data/cards/cards';
 import { CardView } from './CardView';
 import { TARGET_LABEL } from './formatCard';
+import { RealmCrest } from '../common/RealmCrest';
 
 interface CardTrayProps {
   state: GameState;
@@ -139,6 +140,7 @@ export function CardTray({ state, dispatch, selectedProvinceId, collapsed, onTog
                     style={{ ['--realm' as string]: k.color }}
                     onClick={() => setTargetKingdom(k.id)}
                   >
+                    <RealmCrest kingdom={k} className="neighbor-chip__crest" decorative />
                     {k.shortName}
                   </button>
                 ))}

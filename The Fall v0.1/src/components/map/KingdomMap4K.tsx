@@ -17,6 +17,7 @@ import {
   MAP4K_PROVINCE_LABELS,
   MAP4K_PROVINCE_SHAPES,
 } from "../../data/provinces/mapGeometry4k";
+import { kingdomCrest } from "../../data/kingdoms/heraldry";
 
 interface KingdomMap4KProps {
   state: GameState;
@@ -43,7 +44,7 @@ interface View {
 }
 
 /** Name plate width in map units, from the live (translated) name. */
-const plateWidth = (name: string) => Math.min(230, Math.max(112, name.length * 9.4 + 46));
+const plateWidth = (name: string) => Math.min(230, Math.max(112, name.length * 9.4 + 54));
 
 /** A live name plate: parchment plaque, the holder's shield and the province name. */
 function NamePlate({
@@ -59,6 +60,7 @@ function NamePlate({
   if (!at) return null;
   const name = tr(province.name);
   const w = plateWidth(name);
+  const crest = kingdomCrest(owner.id);
   return (
     <g
       className={className}
@@ -67,12 +69,18 @@ function NamePlate({
       pointerEvents="none"
     >
       <rect className="map4k-label__plaque" x={-w / 2} y={-17} width={w} height={34} rx={6} />
-      <g className="map4k-label__shield" transform={`translate(${-w / 2 + 17} 0)`}>
+      <g className="map4k-label__shield" transform={`translate(${-w / 2 + 19} 0)`}>
         <title>{tr(owner.name)}</title>
-        <path d="M-9 -11h18v9c0 6-4 9.5-9 12-5-2.5-9-6-9-12z" />
-        <text y={2.5}>{owner.shortName.charAt(0)}</text>
+        {crest ? (
+          <image href={crest} x={-13.5} y={-21} width={27} height={41} preserveAspectRatio="xMidYMid meet" />
+        ) : (
+          <>
+            <path d="M-9 -11h18v9c0 6-4 9.5-9 12-5-2.5-9-6-9-12z" />
+            <text y={2.5}>{owner.shortName.charAt(0)}</text>
+          </>
+        )}
       </g>
-      <text className="map4k-label__text" x={13} y={6}>
+      <text className="map4k-label__text" x={16} y={6}>
         {name}
       </text>
     </g>

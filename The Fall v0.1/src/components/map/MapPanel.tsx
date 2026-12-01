@@ -5,6 +5,7 @@ import type { ProvinceId } from '../../types/province';
 import { getKingdomList } from '../../engine/selectors';
 import { KingdomMap4K } from './KingdomMap4K';
 import { ProvinceTooltip } from './ProvinceTooltip';
+import { RealmCrest } from '../common/RealmCrest';
 
 interface MapPanelProps {
   state: GameState;
@@ -58,7 +59,7 @@ export function MapPanel({ state, selectedId, onSelect, targetIds = null }: MapP
       <div className="atlas__legend" aria-label={tr('Map legend')}>
         {getKingdomList(state).map((k) => (
           <span key={k.id} className="legend__item">
-            <span className="legend__swatch" style={{ background: k.color }} />
+            <RealmCrest kingdom={k} className="legend__crest" decorative />
             {k.shortName}
             {k.isPlayer && <em className="legend__you"> {tr('(you)')}</em>}
           </span>

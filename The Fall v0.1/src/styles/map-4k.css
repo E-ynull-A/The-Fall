@@ -49,3 +49,44 @@
 .map4k-label--dim {
   opacity: 0.55;
 }
+
+/* ── Realm heraldry (RealmCrest; arms cut from the user's heraldry sheet) ── */
+.realm-crest {
+  display: inline-block;
+  flex: 0 0 auto;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.realm-crest--plain {
+  aspect-ratio: 2 / 3;
+  background: var(--realm);
+  border: 1px solid #c9a24a;
+  border-radius: 2px 2px 50% 50% / 2px 2px 35% 35%;
+}
+img.ptip__banner {
+  width: 40px;
+  height: 52px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
+}
+.legend__crest {
+  width: 13px;
+  height: 19px;
+  margin-right: 1px;
+}
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.target__crest {
+  width: 26px;
+  height: 39px;
+}
+.target__crest + div {
+  flex: 1;
+}
+.neighbor-chip__crest {
+  width: 12px;
+  height: 18px;
+  margin: -2px 5px -2px 0;
+}

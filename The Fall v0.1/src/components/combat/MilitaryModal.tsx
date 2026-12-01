@@ -10,6 +10,7 @@ import { getRelation } from '../../engine/relations';
 import { getProvincesOwnedBy } from '../../engine/selectors';
 import { TACTICS } from '../../data/military/militaryRules';
 import { Modal } from '../common/Modal';
+import { RealmCrest } from '../common/RealmCrest';
 
 interface Props {
   state: GameState;
@@ -120,6 +121,7 @@ export function MilitaryModal({ state, dispatch, onAttack, onClose, onBattle, ba
           const besieged = state.sieges.some((s) => s.provinceId === p.id);
           return (
             <li key={p.id} className="target" style={{ ['--realm' as string]: owner.color }}>
+              <RealmCrest kingdom={owner} className="target__crest" />
               <div>
                 <strong>{tr(p.name)}</strong>
                 <span className="muted small">
