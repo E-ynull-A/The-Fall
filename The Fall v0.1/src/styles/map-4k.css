@@ -115,3 +115,23 @@ img.ptip__banner {
 .map4k-map .pmap-owner__glow {
   stroke-width: 5;
 }
+
+/* The painting under the SVG overlays: its own GPU layer, sized and moved by
+   KingdomMap4K (applyBase), so zooming and panning never re-resample the 4K image. */
+.map4k-base {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+}
+.atlas-map.map4k-map {
+  position: relative;
+  z-index: 1;
+}
+.atlas:has(.map4k-map) .atlas-map__hover {
+  z-index: 2;
+}
