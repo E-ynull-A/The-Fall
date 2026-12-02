@@ -111,6 +111,7 @@ export function KingdomMap4K({
   const [view, setView] = useState<View>(home);
   const svgRef = useRef<SVGSVGElement>(null);
   const hoverRef = useRef<SVGSVGElement>(null);
+  const baseRef = useRef<HTMLImageElement>(null);
   /** The view being shown right now (ahead of React state while dragging). */
   const live = useRef<View>(view);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -118,7 +119,9 @@ export function KingdomMap4K({
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
-    const ro = new ResizeObserver(() => setBox({ w: svg.clientWidth, h: svg.clientHeight }));
+    const measure = () => setBox({ w: svg.clientWidth, h: svg.clientHeight });
+    measure(); // size known from the first frame, not only after the first resize callback
+    const ro = new ResizeObserver(measure);
     ro.observe(svg);
     return () => ro.disconnect();
   }, []);
@@ -129,18 +132,40 @@ export function KingdomMap4K({
    * Pan and zoom are a CSS transform on the two map layers, so moving the map never
    * re-renders the SVG; the browser only moves the already-painted image.
    */
-  const transformFor = (v: View) => {
+  const layout = (v: View) => {
     const s = unitsPerPx();
     const ox = (box.w - W / s) / 2;
     const oy = (box.h - H / s) / 2;
     const tx = box.w / 2 - v.zoom * (ox + v.cx / s);
     const ty = box.h / 2 - v.zoom * (oy + v.cy / s);
+    return { s, ox, oy, tx, ty };
+  };
+  const transformFor = (v: View) => {
+    const { tx, ty } = layout(v);
     return `translate(${tx}px, ${ty}px) scale(${v.zoom})`;
+  };
+  /**
+   * The painting is an <img> on its own GPU layer, laid out at up to MAX_ZOOM times its
+   * fitted size and scaled down by the transform. The browser rasterises it once at full
+   * detail and every zoom or pan step only moves/scales that texture. (Inside the SVG the
+   * 4K image was re-resampled on every zoom step until something forced a cached raster,
+   * which made the first zoom after loading the game crawl.)
+   */
+  const applyBase = (v: View) => {
+    const img = baseRef.current;
+    if (!img || !box.w) return;
+    const { s, ox, oy, tx, ty } = layout(v);
+    const fitW = W / s;
+    const k = Math.max(1, Math.min(MAX_ZOOM, 4096 / fitW));
+    img.style.width = `${fitW * k}px`;
+    img.style.height = `${(H / s) * k}px`;
+    img.style.transform = `translate(${tx + v.zoom * ox}px, ${ty + v.zoom * oy}px) scale(${v.zoom / k})`;
   };
   const applyTransform = (v: View) => {
     const t = transformFor(v);
     if (svgRef.current) svgRef.current.style.transform = t;
     if (hoverRef.current) hoverRef.current.style.transform = t;
+    applyBase(v);
   };
   useEffect(() => {
     if (drag.current?.moved) return;
@@ -272,9 +297,6 @@ export function KingdomMap4K({
           </pattern>
         </defs>
 
-        {/* The 4K artwork, its outer sea feathered into the frame (pre-rendered, so drawing
-        and panning need no SVG filters or masks). Clicking the sea clears the selection. */}
-        <image href={MAP4K.base} x={0} y={0} width={W} height={H} preserveAspectRatio="none" onClick={() => onSelect(null)} />
 
         {/* The realms are painted into the artwork. Land held by someone other than the
         realm it is painted in gets its holder's colour and border. */}
@@ -379,6 +401,10 @@ export function KingdomMap4K({
 
   return (
     <>
+      {/* The 4K artwork, its outer sea feathered into the frame (pre-rendered, no filters
+      or masks). It sits under the SVG; clicks on the sea reach the SVG and clear the
+      selection. */}
+      <img ref={baseRef} className="map4k-base" src={MAP4K.base} alt="" draggable={false} decoding="async" />
       {mainSvg}
       <svg ref={hoverRef} className="atlas-map__hover" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" aria-hidden>
         {showHover && <path d={MAP4K_PROVINCE_SHAPES[hovered.id]} className="pmap-hover" />}
