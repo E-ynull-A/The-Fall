@@ -1,0 +1,13 @@
+# The app lives in the "The Fall v0.1" subfolder, not the repo root.
+[build]
+  base = "The Fall v0.1"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
