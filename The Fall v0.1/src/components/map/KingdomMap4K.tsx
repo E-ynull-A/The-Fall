@@ -126,18 +126,28 @@ export function KingdomMap4K({
     return () => ro.disconnect();
   }, []);
 
+  /**
+   * The latest measured size. The pointer handlers live inside the memoised SVG, so they
+   * can be closures from an earlier render (made before the first measure, when the box
+   * was still 0x0); reading the size through a ref keeps them correct. Without this the
+   * first drag after loading moved the map by the wrong amount and left the painting
+   * behind until something re-rendered the map (e.g. opening and closing the menu).
+   */
+  const boxRef = useRef(box);
+  boxRef.current = box;
   /** Map units per screen pixel at zoom 1 (the painting is fitted with "meet"). */
-  const unitsPerPx = () => Math.max(W / (box.w || 1), H / (box.h || 1));
+  const unitsPerPx = () => Math.max(W / (boxRef.current.w || 1), H / (boxRef.current.h || 1));
   /**
    * Pan and zoom are a CSS transform on the two map layers, so moving the map never
    * re-renders the SVG; the browser only moves the already-painted image.
    */
   const layout = (v: View) => {
+    const b = boxRef.current;
     const s = unitsPerPx();
-    const ox = (box.w - W / s) / 2;
-    const oy = (box.h - H / s) / 2;
-    const tx = box.w / 2 - v.zoom * (ox + v.cx / s);
-    const ty = box.h / 2 - v.zoom * (oy + v.cy / s);
+    const ox = (b.w - W / s) / 2;
+    const oy = (b.h - H / s) / 2;
+    const tx = b.w / 2 - v.zoom * (ox + v.cx / s);
+    const ty = b.h / 2 - v.zoom * (oy + v.cy / s);
     return { s, ox, oy, tx, ty };
   };
   const transformFor = (v: View) => {
@@ -153,7 +163,7 @@ export function KingdomMap4K({
    */
   const applyBase = (v: View) => {
     const img = baseRef.current;
-    if (!img || !box.w) return;
+    if (!img || !boxRef.current.w) return;
     const { s, ox, oy, tx, ty } = layout(v);
     const fitW = W / s;
     const k = Math.max(1, Math.min(MAX_ZOOM, 4096 / fitW));
