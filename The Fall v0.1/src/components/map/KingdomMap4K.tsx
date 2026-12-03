@@ -142,7 +142,6 @@ export function KingdomMap4K({
   const targets = targetIds ? new Set(targetIds) : null;
   const provinces = Object.values(state.provinces).filter((p) => MAP4K_PROVINCE_SHAPES[p.id]);
   const selected = selectedId ? state.provinces[selectedId] : undefined;
-  const neighborIds = new Set(targetIds ? [] : (selected?.neighbors ?? []));
 
   // ── Zoom and pan (CSS transform on the map layers, as in KingdomMap) ──
   const home: View = { zoom: 1, cx: W / 2, cy: H / 2 };
@@ -384,7 +383,6 @@ export function KingdomMap4K({
           const classes = [
             "pmap-prov",
             isSelected && "pmap-prov--selected",
-            neighborIds.has(p.id) && "pmap-prov--neighbor",
             targets && (targets.has(p.id) ? "pmap-prov--target" : "pmap-prov--dim"),
           ]
             .filter(Boolean)
