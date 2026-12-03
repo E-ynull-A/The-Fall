@@ -70,17 +70,18 @@ export const MAP4K_PROVINCE_SHAPES: Record<ProvinceId, string> = {
 };
 
 /** Centre of each live name plate. Chosen clear of the painted castles, well inside each shape. */
+/** Name plate anchors: just below each province's main castle or town, so the plate never covers it. */
 export const MAP4K_PROVINCE_LABELS: Record<ProvinceId, { x: number; y: number }> = {
-  gullhaven: { x: 283.6, y: 162.9 },
-  ambermoor: { x: 491.8, y: 309.6 },
-  saltmere: { x: 210.2, y: 528.8 },
-  brightwater: { x: 426.1, y: 724.9 },
-  thornfield: { x: 795.3, y: 149.0 },
-  ardenhal_crown: { x: 726.9, y: 490.0 },
-  highwatch: { x: 960.8, y: 443.8 },
-  greenvale: { x: 749.9, y: 797.1 },
-  grimpass: { x: 1195.6, y: 152.1 },
-  draven_hold: { x: 1329.0, y: 411.3 },
-  ironridge: { x: 1099.4, y: 748.4 },
-  copperdeep: { x: 1397.7, y: 704.6 },
+  gullhaven: { x: 205.0, y: 238.0 },
+  ambermoor: { x: 505.0, y: 318.0 },
+  saltmere: { x: 165.0, y: 573.0 },
+  brightwater: { x: 405.0, y: 715.0 },
+  thornfield: { x: 790.0, y: 178.0 },
+  ardenhal_crown: { x: 703.0, y: 520.0 },
+  highwatch: { x: 1000.0, y: 450.0 },
+  greenvale: { x: 770.0, y: 712.0 },
+  grimpass: { x: 1215.0, y: 172.0 },
+  draven_hold: { x: 1350.0, y: 410.0 },
+  ironridge: { x: 1065.0, y: 705.0 },
+  copperdeep: { x: 1378.0, y: 678.0 },
 };
