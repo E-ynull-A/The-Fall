@@ -398,7 +398,8 @@ export function KingdomMap4K({
               aria-label={`${tr(p.name)}, ${tr(PROVINCE_TYPES[p.type].label)}, held by ${tr(owner.name)}`}
               onClick={(e) => {
                 e.stopPropagation();
-                onSelect(isSelected ? null : p.id);
+                // MapPanel decides what a click on the selected province does (card / deselect)
+                onSelect(p.id);
               }}
               onKeyDown={(e) => handleKey(e, p.id)}
               onMouseMove={(e) => onHover(p.id, e.clientX, e.clientY)}

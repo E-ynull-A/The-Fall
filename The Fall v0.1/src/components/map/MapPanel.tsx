@@ -25,6 +25,8 @@ export function MapPanel({ state, selectedId, onSelect, targetIds = null }: MapP
   const [card, setCard] = useState<Card | null>(null);
   /** Last pointer (or keyboard focus) position, relative to the frame. */
   const lastPt = useRef({ x: 0, y: 0 });
+  /** Where the current press started (client pixels), to tell a drag from a click. */
+  const downPt = useRef<{ x: number; y: number } | null>(null);
 
   const toFrame = (clientX: number, clientY: number) => {
     const rect = frame.current?.getBoundingClientRect();
@@ -40,10 +42,21 @@ export function MapPanel({ state, selectedId, onSelect, targetIds = null }: MapP
   /** A click on the map selects the province and opens its card at the click. */
   const select = useCallback(
     (id: ProvinceId | null) => {
+      // A second click on the selected province closes its card and the selection; if the
+      // card was already closed by moving the map, the click reopens it instead.
+      if (id && id === selectedId && !targetIds) {
+        if (card) {
+          setCard(null);
+          onSelect(null);
+        } else {
+          setCard({ id, ...lastPt.current });
+        }
+        return;
+      }
       setCard(id && !targetIds ? { id, ...lastPt.current } : null);
       onSelect(id);
     },
-    [onSelect, targetIds],
+    [onSelect, targetIds, card, selectedId],
   );
 
   // The card belongs to the map selection: it closes when the selection moves elsewhere
@@ -59,7 +72,18 @@ export function MapPanel({ state, selectedId, onSelect, targetIds = null }: MapP
     <div
       className="atlas"
       ref={frame}
-      onPointerDownCapture={(e) => (lastPt.current = toFrame(e.clientX, e.clientY))}
+      onPointerDownCapture={(e) => {
+        lastPt.current = toFrame(e.clientX, e.clientY);
+        downPt.current = { x: e.clientX, y: e.clientY };
+      }}
+      // The card stays where it was opened, so it closes as soon as the map moves under
+      // it (a drag or a wheel zoom); otherwise it would point at the wrong place.
+      onPointerMoveCapture={(e) => {
+        const d = downPt.current;
+        if (card && d && e.buttons & 1 && Math.hypot(e.clientX - d.x, e.clientY - d.y) >= 5) setCard(null);
+      }}
+      onPointerUpCapture={() => (downPt.current = null)}
+      onWheelCapture={() => card && setCard(null)}
       onClick={(e) => e.target === e.currentTarget && select(null)}
     >
       <KingdomMap4K state={state} selectedId={selectedId} onSelect={select} hoveredId={hoveredId} onHover={onHover} targetIds={targetIds} />
