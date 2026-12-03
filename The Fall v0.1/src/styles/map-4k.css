@@ -14,37 +14,34 @@
   fill-opacity: 0.3;
 }
 
-/* Live name plates */
-.map4k-label__plaque {
-  fill: rgba(229, 207, 159, 0.92);
-  stroke: #59432a;
-  stroke-width: 1.6;
+/* Live name plates (plaque art from the user's label design: public/map/plate-*.png) */
+.map4k-label__plate {
+  image-rendering: auto;
+}
+.map4k-label__lit {
+  fill: rgba(255, 246, 214, 0);
 }
 .map4k-label__shield path {
   fill: var(--realm);
-  stroke: #e9cf86;
-  stroke-width: 1.4;
+  stroke: #d9b45a;
+  stroke-width: 1.6;
 }
 .map4k-label__shield text {
   font-family: var(--font-brand);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   text-anchor: middle;
   fill: #f6e6b8;
 }
 .map4k-label__text {
-  fill: #2c2015;
-  font-family: var(--font-display, Georgia, serif);
-  font-size: 16px;
+  fill: #1f150c;
+  font-family: 'EB Garamond', Georgia, serif;
   font-weight: 700;
-  letter-spacing: 0.45px;
-  text-anchor: middle;
+  letter-spacing: 0.1px;
 }
-.map4k-label--selected .map4k-label__plaque,
-.map4k-label--hovered .map4k-label__plaque {
-  fill: #f1d99f;
-  stroke: #fff0c7;
-  stroke-width: 2.3;
+.map4k-label--selected .map4k-label__lit,
+.map4k-label--hovered .map4k-label__lit {
+  fill: rgba(255, 246, 214, 0.32);
 }
 .map4k-label--dim {
   opacity: 0.55;

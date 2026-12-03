@@ -43,10 +43,43 @@ interface View {
   cy: number;
 }
 
-/** Name plate width in map units, from the live (translated) name. */
-const plateWidth = (name: string) => Math.min(230, Math.max(112, name.length * 9.4 + 54));
+/*
+ * Name plate, cut from the user's label design: a parchment plaque with a double gold
+ * frame and a pointed end with a gold stud, the holder's shield on the left and the live
+ * name in a dark bold serif. The plaque is two images (a stretchable body and the end
+ * cap); its soft shadow is baked into them, so the map needs no SVG filters.
+ * All sizes are map units; P is the plaque height.
+ */
+const P = 30;
+/** Map units per pixel of the plaque images (175.6 px plaque inside 210 px with shadow). */
+const PX = P / 175.6;
+const PLATE_IMG_H = 210 * PX;
+const PLATE_IMG_Y = -P / 2 - 17.2 * PX;
+const PLATE_END_W = 117 * PX;
+const SHIELD_H = P * 1.48;
+const SHIELD_W = SHIELD_H * (153 / 231);
+const NAME_FONT = 17.2;
+/** How far the plaque runs in under the shield, so its cut end never shows. */
+const BODY_TUCK = 6;
+const NAME_PAD_L = P * 0.42;
+const NAME_PAD_R = P * 0.3;
 
-/** A live name plate: parchment plaque, the holder's shield and the province name. */
+/** Width of the name in map units, measured in the label font (estimated until fonts load). */
+const nameWidths = new Map<string, number>();
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+function nameWidth(name: string): number {
+  const cached = nameWidths.get(name);
+  if (cached !== undefined) return cached;
+  if (measureCtx === undefined) measureCtx = typeof document !== "undefined" ? document.createElement("canvas").getContext("2d") : null;
+  const loaded = typeof document !== "undefined" && document.fonts?.check?.(`700 100px "EB Garamond"`);
+  if (!measureCtx || !loaded) return name.length * NAME_FONT * 0.48;
+  measureCtx.font = `700 100px "EB Garamond", Georgia, serif`;
+  const w = (measureCtx.measureText(name).width / 100) * NAME_FONT;
+  nameWidths.set(name, w);
+  return w;
+}
+
+/** A live name plate: the holder's shield, the parchment plaque and the province name. */
 function NamePlate({
   province,
   owner,
@@ -59,7 +92,10 @@ function NamePlate({
   const at = MAP4K_PROVINCE_LABELS[province.id];
   if (!at) return null;
   const name = tr(province.name);
-  const w = plateWidth(name);
+  const bodyW = NAME_PAD_L + nameWidth(name) + NAME_PAD_R + BODY_TUCK;
+  const total = SHIELD_W + bodyW + PLATE_END_W;
+  const left = -total / 2;
+  const bodyX = left + SHIELD_W - BODY_TUCK;
   const crest = kingdomCrest(owner.id);
   return (
     <g
@@ -68,21 +104,23 @@ function NamePlate({
       style={{ ["--realm" as string]: owner.color }}
       pointerEvents="none"
     >
-      <rect className="map4k-label__plaque" x={-w / 2} y={-17} width={w} height={34} rx={6} />
-      <g className="map4k-label__shield" transform={`translate(${-w / 2 + 19} 0)`}>
+      <image className="map4k-label__plate" href="/map/plate-body.png" x={bodyX} y={PLATE_IMG_Y} width={bodyW + 0.5} height={PLATE_IMG_H} preserveAspectRatio="none" />
+      <image className="map4k-label__plate" href="/map/plate-end.png" x={bodyX + bodyW} y={PLATE_IMG_Y} width={PLATE_END_W} height={PLATE_IMG_H} preserveAspectRatio="none" />
+      <rect className="map4k-label__lit" x={bodyX + BODY_TUCK} y={-P / 2 + 3} width={bodyW - BODY_TUCK + PLATE_END_W * 0.55} height={P - 6} rx={2} />
+      <text className="map4k-label__text" x={bodyX + BODY_TUCK + NAME_PAD_L} y={P * 0.16} fontSize={NAME_FONT}>
+        {name}
+      </text>
+      <g className="map4k-label__shield" transform={`translate(${left + SHIELD_W / 2} ${-P * 0.045})`}>
         <title>{tr(owner.name)}</title>
         {crest ? (
-          <image href={crest} x={-13.5} y={-21} width={27} height={41} preserveAspectRatio="xMidYMid meet" />
+          <image href={crest} x={-SHIELD_W / 2} y={-SHIELD_H / 2} width={SHIELD_W} height={SHIELD_H} preserveAspectRatio="xMidYMid meet" />
         ) : (
           <>
-            <path d="M-9 -11h18v9c0 6-4 9.5-9 12-5-2.5-9-6-9-12z" />
-            <text y={2.5}>{owner.shortName.charAt(0)}</text>
+            <path d="M-13 -17h26v13c0 9-6 14-13 18-7-4-13-9-13-18z" />
+            <text y={4}>{owner.shortName.charAt(0)}</text>
           </>
         )}
       </g>
-      <text className="map4k-label__text" x={16} y={6}>
-        {name}
-      </text>
     </g>
   );
 }
@@ -115,6 +153,17 @@ export function KingdomMap4K({
   /** The view being shown right now (ahead of React state while dragging). */
   const live = useRef<View>(view);
   const [box, setBox] = useState({ w: 0, h: 0 });
+  /** Plates are sized from the measured name, so redraw them once the label font is in. */
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const done = () => alive && setFontsReady(true);
+    if (document.fonts?.load) document.fonts.load('700 100px "EB Garamond"').then(done, done);
+    else done();
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -402,7 +451,7 @@ export function KingdomMap4K({
       </svg>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state, selectedId, targetIds, onSelect, onHover],
+    [state, selectedId, targetIds, onSelect, onHover, fontsReady],
   );
 
   const hovered = hoveredId ? state.provinces[hoveredId] : undefined;
