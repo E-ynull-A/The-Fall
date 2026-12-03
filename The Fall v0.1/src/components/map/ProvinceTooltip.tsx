@@ -9,6 +9,8 @@ import { PROVINCE_FLAVOR, type RawMaterial } from '../../data/provinces/province
 import { RealmCrest } from '../common/RealmCrest';
 
 const MATERIAL_LABEL: Record<RawMaterial, string> = { grain: 'Grain', wood: 'Timber', stone: 'Stone' };
+/** Gold icons cut from the user's card design (stone has none there: drawn, tinted gold). */
+const MATERIAL_ICON: Partial<Record<RawMaterial, string>> = { grain: '/ui/ptip-grain.png', wood: '/ui/ptip-wood.png' };
 
 /* Coloured raw-material tiles. */
 const Material: Record<RawMaterial, JSX.Element> = {
@@ -155,82 +157,75 @@ export function ProvinceTooltip({ state, provinceId, x, y, flip, flipY = false }
   const tax = provinceTaxYield(p, state.year);
   const flavor = PROVINCE_FLAVOR[p.id];
 
+  const name = tr(p.name);
+  // The name is set large in Cinzel; long names shrink so they stay clear of the engraving.
+  const nameSize = Math.min(29, 330 / (Math.max(name.length, 1) * 0.64));
+  const mats = flavor?.materials ?? [];
+
   return (
     <div
       className={`ptip ${flip ? 'ptip--flip' : ''} ${flipY ? 'ptip--up' : ''}`}
       style={{ left: x, top: y, ['--realm' as string]: owner.color }}
       role="tooltip"
     >
-      <div className="ptip__frame">
-        <div className="ptip__head">
-          <RealmCrest kingdom={owner} className="ptip__banner" decorative />
-          <span className="ptip__rule" aria-hidden />
-          <div className="ptip__title">
-            <div className="ptip__name">
-              {p.isCapital && <span className="ptip__crown">♛</span>}
-              {p.name}
-            </div>
-            <div className="ptip__realm">
-              <span className="ptip__diamond" aria-hidden />
-              {tr(owner.name)}
-              {isOwn && <em> {tr('(you)')}</em>}
-            </div>
-          </div>
-          <div className="ptip__side">
-            <div className="ptip__type">
-              <TypeIcon type={p.type} size={30} />
-              <span>{tr(PROVINCE_TYPES[p.type].label)}</span>
-            </div>
-            {(claimed || siege) && (
-              <div className="ptip__flags">
-                {claimed && <span className="ptip__flag">{tr('Ancestral claim')}</span>}
-                {siege && <span className="ptip__flag ptip__flag--danger">{tr('Under siege')}</span>}
-              </div>
-            )}
-          </div>
-        </div>
+      <RealmCrest kingdom={owner} className="ptip__banner" decorative />
+      {/* lang="en": under lang=az the Cinzel small-cap "i" would get the Turkic dot (İ) */}
+      <div className="ptip__name" style={{ fontSize: nameSize }} lang="en">
+        {p.isCapital && <span className="ptip__crown">♛</span>}
+        {name}
+      </div>
+      <div className="ptip__realm">
+        <span className="ptip__diamond" aria-hidden />
+        <span>
+          {tr(owner.name)}
+          {isOwn && <em> {tr('(you)')}</em>}
+        </span>
+        {claimed && <span className="ptip__flag">{tr('Ancestral claim')}</span>}
+        {siege && <span className="ptip__flag ptip__flag--danger">{tr('Under siege')}</span>}
+      </div>
 
-        <div className="ptip__stats">
-          <div className="ptip__stat" title={`${tr('Stability')} · ${tr(stabilityWord(p.stability))}`}>
-            {Glyph.stability}
-            <span className={p.stability < 35 ? 'ptip__val ptip__val--bad' : 'ptip__val'}>{p.stability}</span>
-          </div>
-          <div className="ptip__stat" title={`${tr('Taxes')} (${tr('gold/yr')})`}>
-            {Glyph.gold}
-            <span className="ptip__val">{tax.toFixed(1)}</span>
-          </div>
-          <div className="ptip__stat" title={`${tr('Harvest')} (${tr('food')})`}>
-            {Glyph.food}
-            <span className="ptip__val">{p.foodProduction}</span>
-          </div>
-          <div className="ptip__stat" title={`${tr('Garrison')} / ${tr('Fortification')}`}>
-            {Glyph.defense}
-            <span className="ptip__val">
-              {p.garrison} / {p.fortification}
-            </span>
-          </div>
-        </div>
+      <div className="ptip__type">
+        <TypeIcon type={p.type} size={32} />
+        <span>{tr(PROVINCE_TYPES[p.type].label)}</span>
+      </div>
 
-        <div className="ptip__foot">
-          <div className="ptip__fact" title={tr('Population')}>
-            {Glyph.population}
-            <span className="ptip__val ptip__val--sm">{flavor ? flavor.population.toLocaleString('en-US') : '—'}</span>
-          </div>
-          <div className="ptip__fact" title={tr('Area')}>
-            {Glyph.area}
-            <span className="ptip__val ptip__val--sm">
-              {flavor ? flavor.area.toLocaleString('en-US') : '—'} km²
-            </span>
-          </div>
-          <span className="ptip__vrule" aria-hidden />
-          <div className="ptip__mats">
-            {flavor?.materials.map((m) => (
-              <span key={m} className={`ptip__mat ${m === flavor.main ? 'ptip__mat--main' : ''}`} title={tr(MATERIAL_LABEL[m])}>
-                {Material[m]}
-              </span>
-            ))}
-          </div>
+      <div className="ptip__stats">
+        <div className="ptip__stat" title={`${tr('Stability')} · ${tr(stabilityWord(p.stability))}`}>
+          {Glyph.stability}
+          <span className={p.stability < 35 ? 'ptip__val ptip__val--bad' : 'ptip__val'}>{p.stability}</span>
         </div>
+        <div className="ptip__stat" title={`${tr('Taxes')} (${tr('gold/yr')})`}>
+          {Glyph.gold}
+          <span className="ptip__val">{tax.toFixed(1)}</span>
+        </div>
+        <div className="ptip__stat" title={`${tr('Harvest')} (${tr('food')})`}>
+          {Glyph.food}
+          <span className="ptip__val">{p.foodProduction}</span>
+        </div>
+        <div className="ptip__stat" title={`${tr('Garrison')} / ${tr('Fortification')}`}>
+          {Glyph.defense}
+          <span className="ptip__val">
+            {p.garrison} / {p.fortification}
+          </span>
+        </div>
+      </div>
+
+      <div className="ptip__fact ptip__fact--pop" title={tr('Population')}>
+        {Glyph.population}
+        <span className="ptip__val">{flavor ? flavor.population.toLocaleString('en-US') : '—'}</span>
+      </div>
+      <div className="ptip__fact ptip__fact--area" title={tr('Area')}>
+        {Glyph.area}
+        <span className="ptip__val">
+          {flavor ? flavor.area.toLocaleString('en-US') : '—'} km<sup>2</sup>
+        </span>
+      </div>
+      <div className={`ptip__mats ptip__mats--${mats.length}`}>
+        {mats.map((m) => (
+          <span key={m} className={`ptip__mat ${m === flavor?.main ? 'ptip__mat--main' : ''}`} title={tr(MATERIAL_LABEL[m])}>
+            {MATERIAL_ICON[m] ? <img src={MATERIAL_ICON[m]} alt="" /> : Material[m]}
+          </span>
+        ))}
       </div>
     </div>
   );

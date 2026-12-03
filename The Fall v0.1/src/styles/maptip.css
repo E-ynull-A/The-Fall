@@ -1,199 +1,218 @@
 /* ── Province hover card ──────────────────────────────────
- * Dark panel, thin gold frame with clipped corners: banner + name + type on top,
- * four key numbers in the middle, development and recruits below.
+ * The user's card design: the frame, engraving, type ribbon and stat boxes are the card
+ * art (public/ui/ptip-card.webp, its sample text erased); every value is live and laid
+ * over it at fixed positions. Card art 920x523 shown at 460px.
  */
 .ptip {
-  --cut: 12px;
   position: absolute;
   z-index: 6;
-  width: 450px;
-  padding: 2px;
+  width: 460px;
+  height: 261.5px;
   pointer-events: none;
   transform: translate(18px, 18px);
-  background: linear-gradient(160deg, #f0d48a, #b88c3e 45%, #e6c473);
-  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.6));
+  background: url('/ui/ptip-card.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.65));
+  color: #efe2c2;
 }
 .ptip--flip { transform: translate(calc(-100% - 18px), 18px); }
 .ptip--up { transform: translate(18px, calc(-100% - 12px)); }
 .ptip--flip.ptip--up { transform: translate(calc(-100% - 18px), calc(-100% - 12px)); }
 
-.ptip__frame {
-  padding: 14px 18px 12px;
-  color: #efe2c2;
-  background:
-    radial-gradient(ellipse at 30% 0%, rgba(255, 220, 160, 0.06), transparent 60%),
-    linear-gradient(180deg, #1d1813, #14110d);
-  clip-path: polygon(calc(var(--cut) - 0.5px) 0, calc(100% - var(--cut) + 0.5px) 0, 100% calc(var(--cut) - 0.5px), 100% calc(100% - var(--cut) + 0.5px), calc(100% - var(--cut) + 0.5px) 100%, calc(var(--cut) - 0.5px) 100%, 0 calc(100% - var(--cut) + 0.5px), 0 calc(var(--cut) - 0.5px));
+.ptip > * {
+  position: absolute;
 }
 
-/* top row */
-.ptip__head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(201, 162, 74, 0.35);
-}
-.ptip__banner {
-  flex: 0 0 auto;
+/* head: shield | name, realm */
+.ptip .ptip__banner {
+  left: 28.5px;
+  top: 37px;
   width: 40px;
-  height: 52px;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
-}
-.ptip__rule {
-  flex: 0 0 1px;
-  align-self: stretch;
-  margin: 2px 0;
-  background: linear-gradient(180deg, transparent, rgba(201, 162, 74, 0.6), transparent);
-}
-.ptip__title {
-  flex: 1 1 auto;
-  min-width: 0;
+  height: 61px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
 }
 .ptip__name {
-  font-family: 'EB Garamond', var(--font-display), serif;
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.05;
-  color: #f4e6c4;
+  left: 95px;
+  top: 38px;
+  height: 32px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.4px;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: #ecdcb8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 .ptip__crown {
-  margin-right: 6px;
-  font-size: 0.8em;
-  color: #e2c27a;
+  font-size: 0.62em;
+  color: #e2bd62;
+  margin-bottom: 0.12em;
 }
 .ptip__realm {
+  left: 98px;
+  top: 72px;
+  height: 20px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-  font-family: 'EB Garamond', serif;
-  font-size: 1.02rem;
-  color: #e6d6b0;
+  gap: 10px;
   white-space: nowrap;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 17px;
+  color: #cdbb93;
 }
 .ptip__realm em {
-  font-size: 0.9em;
-  color: #b8a47c;
+  font-style: italic;
+  color: #a8987a;
 }
 .ptip__diamond {
-  width: 11px;
-  height: 11px;
-  background: color-mix(in oklab, var(--realm), #fff 18%);
+  width: 10px;
+  height: 10px;
+  margin: 0 2px 0 1px;
+  background: color-mix(in oklab, var(--realm), #fff 22%);
   transform: rotate(45deg);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
 }
-.ptip__type {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: 'EB Garamond', serif;
-  font-size: 1.05rem;
-  color: #efe2c2;
+.ptip__flag {
+  padding: 1px 7px;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 11px;
+  border-radius: 2px;
+  color: #f1dca8;
+  background: rgba(201, 162, 74, 0.16);
+  border: 1px solid rgba(201, 162, 74, 0.5);
 }
-.ptip__type .type-icon * {
-  stroke: #d9b968 !important;
-  fill: rgba(217, 185, 104, 0.9) !important;
+.ptip__flag--danger {
+  color: #f2b2a2;
+  background: rgba(122, 46, 46, 0.4);
+  border-color: rgba(214, 98, 80, 0.6);
 }
 
-/* middle row: four numbers with thin dividers */
+/* the ribbon: province type */
+.ptip__type {
+  left: 230.4px;
+  top: 114.1px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 17px;
+  color: #e6d5ae;
+}
+.ptip__type .type-icon * {
+  stroke: #e2bf66 !important;
+  fill: #d9b45e !important;
+}
+
+/* stat box: four cells between the dividers drawn in the art */
 .ptip__stats {
+  left: 19px;
+  top: 141px;
+  width: 423px;
+  height: 28px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(201, 162, 74, 0.35);
+  grid-template-columns: 101.5px 107.7px 104.9px 108.8px;
 }
 .ptip__stat,
 .ptip__fact {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
+  color: #d8b45e;
 }
-.ptip__stat + .ptip__stat {
-  border-left: 1px solid rgba(201, 162, 74, 0.3);
-}
-.ptip__stat svg,
-.ptip__fact svg {
-  width: 26px;
-  height: 26px;
+.ptip__stat svg {
+  width: 25px;
+  height: 25px;
   flex: 0 0 auto;
-  color: #d9b968;
 }
-.ptip__val {
-  font-family: 'EB Garamond', serif;
-  font-size: 1.35rem;
-  font-weight: 500;
-  color: #f1e4c4;
-  white-space: nowrap;
-  font-variant-numeric: lining-nums tabular-nums;
+.ptip .ptip__val {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1;
+  color: #efe2c2;
+  font-variant-numeric: lining-nums;
+}
+.ptip__val sup {
+  font-size: 0.55em;
+  vertical-align: 0.55em;
+  margin-left: 1px;
 }
 .ptip__val--bad { color: #ec8f7d; }
-.ptip__val--sm { font-size: 1.15rem; }
 
-/* bottom row: population, area | raw-material tiles */
-.ptip__foot {
+/* bottom box: population | area, then the materials */
+.ptip__fact {
+  top: 193px;
+  height: 28px;
+  justify-content: flex-start;
+}
+.ptip__fact svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+}
+.ptip__fact--pop { left: 33px; gap: 14px; }
+.ptip__fact--area { left: 159px; gap: 13px; }
+.ptip__fact--area svg { width: 21px; height: 21px; }
+.ptip__fact .ptip__val { font-size: 19px; }
+
+.ptip__mats {
+  right: 23px;
+  top: 189px;
+  height: 39px;
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 10px 0 2px 4px;
+  gap: 8px;
+  padding-left: 13px;
 }
-.ptip__fact { justify-content: flex-start; }
-.ptip__vrule {
-  align-self: stretch;
+/* the divider before the tiles (the art's own divider sat at a fixed place) */
+.ptip__mats::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
   width: 1px;
-  margin-left: auto;
-  background: linear-gradient(180deg, transparent, rgba(201, 162, 74, 0.5), transparent);
-}
-.ptip__mats {
-  display: flex;
-  gap: 6px;
+  background: linear-gradient(transparent, #e8c062 30%, #e8c062 70%, transparent);
 }
 .ptip__mat {
+  width: 44px;
+  height: 39px;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 36px;
-  background: linear-gradient(180deg, #221b14, #17120d);
-  border: 1px solid rgba(201, 162, 74, 0.55);
-  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
-}
-.ptip__mat svg {
-  width: 27px;
-  height: 27px;
+  background: url('/ui/ptip-tile.png') center / 100% 100% no-repeat;
 }
 .ptip__mat--main {
-  background: linear-gradient(180deg, #1d2a33, #121c23);
-  border-color: rgba(214, 180, 100, 0.85);
+  background-image: url('/ui/ptip-tile-main.png');
 }
-.ptip__side {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+.ptip__mat img,
+.ptip__mat svg {
+  width: 26px;
+  height: 28px;
+  object-fit: contain;
+}
+/* stone has no gold icon in the design: tint the drawn one */
+.ptip__mat svg {
+  filter: sepia(1) saturate(2.4) hue-rotate(-6deg) brightness(1.15);
+}
+.ptip__mats--3 {
   gap: 6px;
 }
-.ptip__flags {
-  display: flex;
-  gap: 6px;
+.ptip__mats--3 .ptip__mat {
+  width: 37px;
+  height: 33px;
 }
-.ptip__flag {
-  padding: 2px 8px;
-  font-size: 0.82rem;
-  color: #f0d9a8;
-  border: 1px solid rgba(201, 162, 74, 0.55);
-  background: rgba(201, 162, 74, 0.12);
-  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0 50%);
-}
-.ptip__flag--danger {
-  color: #f3b3a3;
-  border-color: rgba(196, 72, 58, 0.7);
-  background: rgba(122, 46, 46, 0.35);
+.ptip__mats--3 .ptip__mat img,
+.ptip__mats--3 .ptip__mat svg {
+  width: 22px;
+  height: 24px;
 }
 
 @media (max-width: 1000px) {
