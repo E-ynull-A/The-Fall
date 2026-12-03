@@ -2386,3 +2386,20 @@
     grid-template-rows: none;
   }
 }
+
+/* Kingdom page on narrow windows: the whole panel scrolls, so the header scrolls away
+   with the page instead of staying pinned, and its faded edge keeps running into the
+   content below it (2026-12-03). */
+@media (max-width: 1280px) {
+  .navpanel.navpanel--kingdom {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .navpanel--kingdom .navpanel__head,
+  .navpanel--kingdom .navpanel__body {
+    flex: 0 0 auto;
+  }
+  .navpanel--kingdom .navpanel__body {
+    overflow: visible;
+  }
+}
