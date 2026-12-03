@@ -61,8 +61,8 @@ const SHIELD_W = SHIELD_H * (153 / 231);
 const NAME_FONT = 17.2;
 /** How far the plaque runs in under the shield, so its cut end never shows. */
 const BODY_TUCK = 6;
-const NAME_PAD_L = P * 0.42;
-const NAME_PAD_R = P * 0.3;
+const NAME_PAD_L = P * 0.3;
+const NAME_PAD_R = P * 0.18;
 
 /** Width of the name in map units, measured in the label font (estimated until fonts load). */
 const nameWidths = new Map<string, number>();
