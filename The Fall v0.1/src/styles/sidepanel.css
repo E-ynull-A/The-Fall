@@ -2365,3 +2365,24 @@
     height: 260px;
   }
 }
+
+/* "Open the full ledger" now sits in the trends card's title row (2026-12-03) */
+.kov__main {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+.kov-card__title .kov-ledger--inline {
+  margin-left: auto;
+  gap: 8px;
+  padding: 4px 12px;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+.kov-ledger--inline svg {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 1280px) {
+  .navpanel--kingdom .kov__main {
+    grid-template-rows: none;
+  }
+}

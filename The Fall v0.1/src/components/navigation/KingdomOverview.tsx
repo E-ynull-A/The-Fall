@@ -343,17 +343,17 @@ export function KingdomOverview({ state, economy, onOpen, onShowMap, onOpenLedge
             <section className="kov-card kov-trends">
               <h3 className="kov-card__title">
                 {tr('Kingdom trends')} <small>({tr('by year')})</small>
+                <button className="kov-ledger kov-ledger--inline" onClick={onOpenLedger}>
+                  <Icon g={G.book} />
+                  {tr('Open the full ledger')}
+                  <Icon g={G.arrow} />
+                </button>
               </h3>
               <TrendChart state={state} />
             </section>
           </div>
         </div>
 
-        <button className="kov-ledger" onClick={onOpenLedger}>
-          <Icon g={G.book} />
-          {tr('Open the full ledger')}
-          <Icon g={G.arrow} />
-        </button>
       </div>
 
       <aside className="kov__side">
