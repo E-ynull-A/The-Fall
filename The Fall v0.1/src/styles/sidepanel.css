@@ -2317,3 +2317,51 @@
 .kov-goal__item--failed .kov-goal__pct { color: #e45a4c; }
 /* Kingdom: "Recent changes" card removed — the trends chart takes the whole right half of the bottom row */
 .navpanel--kingdom .kov__stack { grid-template-rows: minmax(0, 1fr); }
+
+/* ── Kingdom page on narrow windows (≤1280px): the side cards drop below the main column,
+   so the page no longer fits one screen. Let it scroll instead of squeezing the main
+   column under the side cards. ── */
+@media (max-width: 1280px) {
+  .navpanel--kingdom .navpanel__body {
+    overflow-x: hidden;
+    overflow-y: auto;
+    grid-template-rows: none;
+    align-content: start;
+  }
+  .navpanel--kingdom .kov,
+  .navpanel--kingdom .kov__main {
+    height: auto;
+    min-height: auto;
+    align-self: start;
+    grid-template-rows: none;
+    align-items: start;
+  }
+  .navpanel--kingdom .kov__row--bottom {
+    height: clamp(240px, 34vh, 330px);
+  }
+  .navpanel--kingdom .kov__stack,
+  .navpanel--kingdom .kov-trends,
+  .navpanel--kingdom .kov-mapcard {
+    height: 100%;
+  }
+  .navpanel--kingdom .kov__side {
+    align-self: start;
+    align-items: start;
+  }
+}
+@media (max-width: 900px) {
+  .navpanel--kingdom .kov__side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .navpanel--kingdom .kov__row--top,
+  .navpanel--kingdom .kov__row--bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .navpanel--kingdom .kov__row--bottom {
+    height: auto;
+  }
+  .navpanel--kingdom .kov-mapcard,
+  .navpanel--kingdom .kov-trends {
+    height: 260px;
+  }
+}
